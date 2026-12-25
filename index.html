@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>麦悦智补 · 烘焙门店智能补货工作台 V3.3</title>
+<style>
+:root{
+  --paper:#f6f2e9;
+  --ivory:#fffcf6;
+  --ink:#2c1e16;
+  --muted:#6d5a4d;
+  --line:#e5dccd;
+  --burgundy:#6e1f23;
+  --burgundy-dark:#541619;
+  --coffee:#5a3924;
+  --caramel:#a96838;
+  --gold:#f0c975;
+  --soft:#efe6d5;
+  --accent:#2b6e58;
+  --warn:#b45309;
+  --blue:#275d9e;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d5cab8;background:#fff;border-radius:10px;padding:8px 12px;outline:none;transition:.16s ease}
+input:focus,select:focus,textarea:focus,button:focus-visible{border-color:var(--burgundy);box-shadow:0 0 0 3px #6e1f2322}
+button{cursor:pointer;font-weight:600}
+button:hover:not(:disabled){filter:brightness(.97)}
+button:disabled{opacity:.48;cursor:not-allowed}
+.serif{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
+
+/* ===== 1. 品牌引导封面 (Cover) ===== */
+#coverView{min-height:100vh;display:flex;flex-direction:column;background:var(--paper)}
+.cover-top{display:flex;align-items:center;justify-content:space-between;padding:18px 5%;border-bottom:1px solid var(--line);background:rgba(246,242,233,.92)}
+.cover-brand{display:flex;align-items:baseline;gap:10px}
+.cover-brand b{font-size:24px;letter-spacing:2px;font-weight:800;color:var(--ink)}
+.cover-brand span{font-size:11px;letter-spacing:2.4px;color:var(--muted)}
+.cover-nav{display:flex;gap:10px;align-items:center}
+.cover-nav button{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;font-size:13px}
+.cover-nav button.cta{background:var(--burgundy);color:#fffaf0}
+
+.cover-grid{flex:1;display:grid;grid-template-columns:1.05fr 1fr;min-height:560px;max-width:1440px;width:100%;margin:0 auto}
+.cover-left{padding:56px 6% 48px 5%;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font-size:11px;letter-spacing:2.6px;color:var(--burgundy);font-weight:700;text-transform:uppercase;margin-bottom:18px}
+.cover-left h1{margin:0;font-size:clamp(38px,4.8vw,62px);line-height:1.18;font-weight:700;letter-spacing:-.5px;color:var(--ink)}
+.cover-left h1 em{font-style:italic;color:var(--burgundy);font-weight:600}
+.cover-desc{margin:22px 0 34px;color:var(--muted);font-size:15px;max-width:440px}
+
+.duo-btns{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:460px}
+.duo-btn{border:0;border-radius:18px;padding:18px 20px;text-align:left;color:#fffaf0;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 24px #2c1e161c;transition:transform .18s ease,box-shadow .18s ease}
+.duo-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px #2c1e1628}
+.duo-btn.coffee{background:linear-gradient(135deg,#664129,#4e301d)}
+.duo-btn.caramel{background:linear-gradient(135deg,#b5723e,#96582c)}
+.duo-btn b{font-size:17px;letter-spacing:.5px;color:#fffaf0}
+/* 修复问题2：高对比度奶油白英文副标题 */
+.duo-btn small{font-size:11px;letter-spacing:1.8px;color:rgba(255,250,240,.92)!important;font-weight:600;text-transform:uppercase}
+
+.cover-right{position:relative;overflow:hidden;background:#3a281d;min-height:420px}
+.cover-right img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.03) saturate(1.04)}
+.cover-right::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(246,242,233,.28) 0%,rgba(44,30,22,.1) 35%,rgba(44,30,22,.32) 100%);pointer-events:none}
+.stamp{position:absolute;top:28px;right:28px;z-index:2;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fae09d,#eab955);color:#3a2311;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 10px 26px #00000033;transform:rotate(8deg)}
+.stamp small{font-size:11px;font-weight:700;letter-spacing:1px}
+.stamp b{font-size:21px;line-height:1.1;margin:2px 0}
+.photo-cap{position:absolute;left:24px;bottom:22px;z-index:2;color:#fffaf0;background:rgba(44,30,22,.56);backdrop-filter:blur(8px);padding:10px 16px;border-radius:12px;font-size:12px;border:1px solid rgba(255,250,240,.22)}
+
+.ticker{background:var(--burgundy);color:#fffaf0;padding:11px 5%;font-size:12px;letter-spacing:2px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* ===== 2. 顶部全局导航 (首页/工作台) ===== */
+#appHeader{position:sticky;top:0;z-index:30;background:rgba(255,252,246,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#appHeader .inner{max-width:1440px;margin:0 auto;padding:0 3%;height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-link{display:flex;align-items:baseline;gap:8px;cursor:pointer;border:0;background:none;padding:0}
+.brand-link b{font-size:21px;letter-spacing:1.5px;color:var(--ink)}
+.brand-link small{font-size:11px;letter-spacing:1.5px;color:var(--muted)}
+nav.top-nav{display:flex;gap:4px;flex-wrap:wrap}
+nav.top-nav button{border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:999px;font-size:13px}
+nav.top-nav button.active{background:var(--burgundy);color:#fffaf0}
+.header-right{display:flex;gap:8px;align-items:center}
+.mode-pill{font-size:12px;background:var(--soft);color:var(--coffee);padding:5px 12px;border-radius:999px;border:0;font-weight:600}
+
+/* ===== 3. 应用首页 (Home) ===== */
+#homeView{max-width:1360px;margin:0 auto;padding:28px 3% 60px}
+.story-card{display:grid;grid-template-columns:1.1fr 1fr;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--ivory);box-shadow:0 10px 30px #2c1e160d}
+.story-img{position:relative;min-height:300px;background:#3a281d}
+.story-img img{width:100%;height:100%;object-fit:cover;display:block}
+.story-body{background:var(--burgundy);color:#fffaf0;padding:36px 40px;display:flex;flex-direction:column;justify-content:center}
+.story-body .eyebrow{color:var(--gold);margin-bottom:10px}
+.story-body h2{font-size:32px;margin:0 0 12px;line-height:1.25}
+.story-body p{color:rgba(255,250,240,.88);margin:0 0 22px;font-size:14px}
+.story-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid rgba(255,250,240,.22);padding-top:18px}
+.story-stats strong{display:block;font-size:30px;color:var(--gold);line-height:1.2}
+.story-stats span{font-size:12px;color:rgba(255,250,240,.9)}
+
+.home-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.act-card{background:var(--ivory);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:transform .16s,border-color .16s}
+.act-card:hover{transform:translateY(-2px);border-color:var(--caramel)}
+.act-card.dark{background:linear-gradient(135deg,#5f3d26,#492d1b);border-color:transparent;color:#fffaf0}
+.act-card.dark small{color:rgba(255,250,240,.9)!important}
+.act-card small{font-size:11px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.act-card b{font-size:18px}
+.act-card p{margin:2px 0 0;font-size:13px;opacity:.86;font-weight:400}
+
+.flow-strip{margin-top:28px;border-top:1px solid var(--ink);padding-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.flow-item{border-right:1px solid var(--line);padding-right:16px}
+.flow-item:last-child{border-right:0}
+.flow-item span{font-size:12px;color:var(--burgundy);font-weight:700}
+.flow-item h3{margin:6px 0 4px;font-size:17px}
+.flow-item p{margin:0;color:var(--muted);font-size:13px}
+
+/* ===== 4. 工作台主视图 ===== */
+main.workspace{max-width:1440px;margin:0 auto;padding:20px 3% 110px}
+.panel{background:var(--ivory);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:16px;box-shadow:0 4px 14px #2c1e1606}
+.kpi-row{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:14px}
+.kpi-box{border-radius:18px;padding:18px 22px;border:1px solid var(--line);background:var(--ivory)}
+.kpi-box.hero{background:linear-gradient(120deg,#f5e4be,#eed19a);border-color:#e3c485}
+.kpi-box.hero h1{margin:0 0 6px;font-size:24px}
+.kpi-box small{display:block;color:var(--muted);font-size:12px}
+.kpi-box strong{font-size:32px;color:var(--ink);line-height:1.25}
+
+.settings{display:grid;grid-template-columns:1.1fr 1.15fr .85fr .9fr 1.4fr auto;gap:12px;align-items:end}
+.settings label{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.settings label>*{display:block;width:100%;margin-top:5px}
+.primary{background:var(--burgundy);color:#fffaf0;border-color:var(--burgundy)}
+.primary:hover:not(:disabled){background:var(--burgundy-dark)}
+#status{margin:10px 0 0;font-size:12px;color:var(--muted)}
+#status.alert{color:var(--burgundy);font-weight:600}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.goods-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{overflow:auto}
+
+/* 修复问题3：确保「培根芝士面包」完整显示不截断 */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+th{font-size:12px;color:var(--muted);background:#f3ede2;font-weight:600;position:sticky;top:0;z-index:1;white-space:nowrap}
+td:nth-child(2),th:nth-child(2){text-align:left;min-width:146px;white-space:normal}
+tr.sel{background:#f3ebe0}
+tr.sel td:first-child{box-shadow:inset 3px 0 var(--burgundy)}
+.prod-btn{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;width:100%}
+.prod-btn b{font-size:14px;color:var(--ink);line-height:1.35;white-space:nowrap}
+.prod-btn small{font-size:11px;color:var(--muted);font-weight:400}
+.risk{display:inline-block;font-size:11px;padding:1px 6px;border-radius:5px;margin:2px 4px 0 0}
+.risk.loss{background:#fde6d2;color:#9a3c0c}
+.risk.short{background:#e1ecf9;color:#1d4e89}
+.high{color:#a1420f;font-weight:700}
+.missing{color:#1f5899;font-weight:700}
+.wait{color:#9a4c14;font-weight:700}
+td input[type=number]{width:62px;padding:5px;text-align:center}
+.coefbtn{border:0;border-bottom:1px dashed var(--caramel);border-radius:0;background:none;padding:2px 0;font-size:12px;color:var(--coffee);font-weight:600}
+.coefbtn.own{background:#fff0d8;border:1px solid #e6c692;border-radius:6px;padding:2px 6px;color:#8e491f}
+.sort{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+
+#detail{position:sticky;top:82px;max-height:calc(100vh - 102px);overflow:auto}
+.bars{display:flex;gap:4px;height:86px;align-items:end;margin:10px 0 6px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:#5f9f88;border-radius:3px 3px 0 0;min-width:4px}
+.bars div.warn{background:#5285c4}
+.bars div.waste{background:#d97c38}
+.bars div.warn.waste{background:#5285c4;border-top:4px solid #d97c38}
+.math{background:#f2eadb;border-radius:12px;padding:12px;margin:12px 0}
+.equation{display:flex;align-items:center;justify-content:space-between;text-align:center;gap:6px}
+.equation span{flex:1}
+.equation b{display:block;font-size:22px}
+.equation small{display:block;font-size:11px;color:var(--muted)}
+#detail label{display:block;margin:9px 0;font-size:12px;color:var(--muted)}
+#detail input:not([type=checkbox]),#detail select,#detail textarea{width:100%;margin-top:4px}
+.note{background:#fbf2df;color:#7a4515;padding:10px 12px;border-radius:10px;font-size:12px;margin-top:10px}
+
+#basket{position:fixed;bottom:0;left:0;right:0;z-index:25;background:var(--ivory);border-top:1px solid var(--line);box-shadow:0 -6px 24px #2c1e1612}
+#basket .inner{max-width:1440px;margin:0 auto;padding:12px 3%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#tip{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fffaf0;padding:10px 16px;border-radius:10px;font-size:13px;display:none}
+#tip.show{display:block}
+dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(92vw,720px);background:var(--ivory);color:var(--ink);box-shadow:0 20px 60px #2c1e1640}
+dialog::backdrop{background:#2c1e1666}
+pre{white-space:pre-wrap;font:inherit;background:#f4eee2;padding:12px;border-radius:10px;font-size:13px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12px}
+.bad{border-color:#c2410c!important;background:#fff1eb!important}
+
+/* 响应式 */
+@media(max-width:1080px){
+  .cover-grid,.story-card,.cols{grid-template-columns:1fr}
+  .home-actions{grid-template-columns:1fr 1fr}
+  .settings{grid-template-columns:1fr 1fr 1fr}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  #detail{position:static;max-height:none}
+}
+@media(max-width:640px){
+  .duo-btns,.home-actions,.flow-strip,.settings,.kpi-row{grid-template-columns:1fr}
+  .cover-right{min-height:280px}
+}
+.serif,.subhead h1,.panel h2,dialog h2{font-family:"Songti SC",STSong,SimSun,"Noto Serif CJK SC",serif}
+button,input,select,textarea,.panel,.settings>*,.story-body,.cover-left,.kpi-box,.act-card,.tools,.view,main{min-width:0;max-width:100%}
+button,input,select,textarea{touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
+html{scroll-padding-top:84px}
+#coverView{min-height:100svh}
+.cover-right img,.story-img img,.paper-art,.cover-right:after{position:absolute;top:0;right:0;left:0;bottom:0;width:100%;height:100%}
+.paper-art{background:repeating-radial-gradient(ellipse at 35% 115%,#ffdcad12 0px 1px,transparent 2px 14px),linear-gradient(125deg,#ac6c3e,#542716);display:grid;place-items:center;color:#ffe7b9;text-align:center}
+.seal{transform:rotate(-9deg);display:flex;flex-direction:column;align-items:center;padding:20px 42px;border:4px double #edd0a4;border-radius:50%}
+.seal b{font:700 64px/1.35 "Songti SC",SimSun,"Noto Serif CJK SC",serif;letter-spacing:.1em}
+.seal small{font-size:10px;letter-spacing:3px}.seal i{font:italic 20px Georgia,serif}
+.story-body h2{margin:0 0 24px;line-height:1.4;font-size:clamp(25px,2.6vw,36px)}
+.story-body h2 span{display:block;white-space:nowrap}
+.act-card p{white-space:nowrap;font-size:clamp(12px,1.05vw,14px);letter-spacing:0}
+.act-card{padding:20px 18px}.act-card small{white-space:nowrap}
+.story-stats span{display:block;margin-top:5px;white-space:nowrap}
+.top-nav button,.brand-link,.header-right button{white-space:nowrap}
+.header-right .mode-pill{margin-right:6px}
+.brand-link small,.cover-brand span{margin-left:6px}
+#homeView .story-img{min-height:335px}
+#subcontext,#foot,#dataDesc,.listFoot,.subhead p{color:var(--muted);font-size:13px}
+#subcontext{margin:0 0 10px}.onDesk #subcontext{display:none}
+#foot{font-size:12px;line-height:1.9;margin:20px 0}
+.panel h2,dialog h2{font-size:19px;margin:0 0 8px}
+.productsTitle h2,#detail>.line h2{margin:0}
+#goodCount{font:400 13px system-ui;color:var(--muted)}
+.productsTitle{margin-bottom:12px}
+.listing table{min-width:708px}
+.listing td:nth-child(2),.listing th:nth-child(2){min-width:112px;width:17%}
+.listing td:nth-child(6){max-width:114px;overflow-wrap:anywhere}
+.listing tr:hover{background:#f4eddc}
+.listing .prodName{display:block;border:none;padding:0;background:none;text-align:left;font-size:14px}
+.prodName small,.riskline{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.prodName .risk{padding:1px 4px;margin-right:3px}
+input[type=checkbox]{accent-color:var(--burgundy);width:17px;height:17px;vertical-align:middle}
+.listing td input:disabled{background:#f2ede5;border-color:#ede5da}
+.listing td:nth-child(9):not(.wait){color:var(--accent)}
+.tools .search{position:relative}.search .ico{position:absolute;left:9px;top:10px}
+.tools input{padding-left:34px;width:174px}
+.tools input,.tools button,.tools select{font-size:13px;height:40px}
+.ico{vertical-align:middle;margin-right:5px}
+#review .ico{margin:0 0 0 5px}
+#basket .basketText{display:flex;align-items:center}
+#basket .basketText small{display:block;font-size:11px;color:var(--muted)}
+#basket .basketText [data-icon]{margin-right:8px;color:var(--burgundy)}
+#basket .buttons{flex-wrap:nowrap}
+#sum{display:none}#sum.attention{display:block;cursor:pointer;font-size:12px;color:var(--burgundy);margin:0;max-width:42%}
+#detail{max-height:calc(100vh - 170px);scrollbar-width:thin;overscroll-behavior:contain}
+#detail small,#detail p{font-size:12px;color:var(--muted)}
+#detail .math p,#smsg,#ovMsg,#wbHint,#err{color:var(--burgundy)}
+#detail .tag{font-size:12px;color:var(--muted);margin-right:auto}
+#detail h2{font-size:17px}
+#showDaily{font-size:12px;background:transparent;border:0;padding:6px;color:var(--burgundy)}
+.trend{font-size:13px;margin-top:12px}
+#detail .bars{align-items:flex-end;height:94px;gap:0}
+.bars div{margin:0 1px}
+#hoverDay:not(:empty){font-size:12px;color:var(--burgundy)}
+.equation{margin-bottom:6px}
+#extra .line,#activity .line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#detail details,.wb details:not(#ai),#guide details{border-top:1px solid var(--line);padding:13px 0}
+#apply{width:100%;margin:0 0 13px}
+summary{font-weight:600;cursor:pointer}
+#tip.msg{display:block;max-width:94vw;width:max-content;pointer-events:none;overflow-wrap:anywhere;z-index:70}
+#mobileSort,#closeItem,.mobileNote,#ai>summary{display:none}
+.subhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 16px;gap:12px}
+.subhead h1{font-size:26px;margin:0}.subhead p{margin:4px 0}
+.subhead button{white-space:nowrap}
+.snapshot{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.snapshot>*{display:flex;align-items:center;justify-content:space-between;font:600 14px/1.5 system-ui;color:var(--coffee);padding:15px 20px;border:1px solid var(--line);border-radius:16px;background:var(--ivory)}
+.snapshot b{font:700 26px Georgia,serif;margin-right:4px;color:var(--burgundy)}
+.snapshot>:first-child{background:#f6e4c3}
+#cmpNow{margin-right:auto}.cmpHelp{margin-top:8px;font-size:13px}
+#cmpWrap{max-height:62vh;border-radius:12px;border:1px solid var(--line)}
+#cmpWrap table{border-collapse:separate;border-spacing:0}
+#cmpWrap th,#cmpWrap td{min-width:80px}
+#cmpWrap tr>:first-child{position:sticky;left:0;width:148px;text-align:left;background:var(--ivory);border-right:1px solid var(--line);z-index:1}
+#cmpWrap th:first-child{z-index:4;background:#f3ede2}
+#cmpWrap tr>:nth-child(2){width:86px;text-align:center}
+#cmpWrap tfoot td{position:sticky;bottom:0;background:#f3ede2;z-index:2}
+#cmpWrap tfoot td:first-child{z-index:3;background:#f3ede2}
+#cmpWrap td:first-child small,#cmpWrap tfoot small{display:block;font-size:11px;color:var(--muted)}
+#cmpWrap .pcol{min-width:164px;vertical-align:top}
+#cmpWrap .pcol.on{background:#f6e0ba}
+.colhdr,.colin{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.colin{margin-top:6px;justify-content:flex-end}
+.colin input[type=number]{width:74px;padding:5px}
+#cmpWrap button{padding:4px 9px;font-size:12px}
+#cmpWrap select{width:100%;max-width:192px;margin-top:5px;padding:6px}
+.up,.loss{color:var(--warn)}.down,.short{color:var(--blue)}
+.badge,#wbState{display:inline-block;padding:4px 9px;font-size:12px;background:var(--soft);color:var(--burgundy);border-radius:14px}
+#dataBadge{margin:0 9px}
+#dataBar,#ai .line,#dataBar .line{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0}
+#dataBar{justify-content:space-between}#dataBar .line>*,#ai .line>*{margin:4px 8px 4px 0}
+#dataBar>div,#ai,.how,#foot,#dataDesc,#wbBind,pre{overflow-wrap:anywhere}
+#ai>.line{margin-bottom:15px}
+#ai>p:first-of-type{margin-top:0}
+#linkInfo{font-size:13px;color:var(--coffee)}
+#wbPrompt,#reason{display:block;width:100%;margin:10px 0}#reason{min-height:88px}
+#aiMsg,#impMsg,#smsg,#cmpMsg{font-size:13px;font-weight:600}
+.ai-advice-head,.ai-advice-title{font-weight:bold}
+.ai-advice-list{padding-left:23px}
+.drop{display:block;padding:24px 12px;border:2px dashed #c8ad86;border-radius:14px;background:#f8efdd;text-align:center;cursor:pointer}
+.drop small{display:block}.drop.over{border-color:var(--burgundy)}
+#impSummary{margin:12px 0}
+dialog{max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain}
+#dailyBody table{min-width:465px}
+#dailyBody td,#dailyBody th,#impDlg th,#impDlg td{min-width:0;text-align:center}
+#guide{padding:0}#guide .head{background:var(--ivory);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line);padding:15px 22px}
+#guide .head h2{margin:0}
+#guide .inner{padding:0 24px 22px}#guide ol{padding-left:21px}
+#guide li,#guide p{margin:8px 0;line-height:1.8}
+#guide summary{font-size:15px;color:var(--burgundy)}
+#guide .note{font-size:14px;margin:16px 0}
+#guide details>button{font-size:13px;color:var(--burgundy)}
+@media(max-width:1260px){.cols{grid-template-columns:minmax(0,1fr) 318px;gap:12px}.goods,#detail{padding:14px}.listing td,.listing th{padding-left:4px;padding-right:4px}.settings{gap:8px}.settings label>*{padding-left:7px;padding-right:6px}.listing th:nth-child(2),.listing td:nth-child(2){width:16%}.mode-pill{display:none}}
+@media(max-width:1080px){
+.cover-grid{grid-template-columns:1.05fr 1fr}.cover-left{padding:4vw}.duo-btn{padding:16px 12px}.duo-btn small{font-size:10px;letter-spacing:.9px}
+.story-card{grid-template-columns:1fr 1.1fr}.story-body{padding:24px}.home-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.act-card{padding:16px 12px}
+.kpi-row{grid-template-columns:1.9fr 1fr 1fr 1fr;gap:9px}.kpi-box{padding:15px}
+.cols{display:block}.settings{gap:10px}.settings label>*{height:42px}
+#detail{display:none}.viewItem{overflow:hidden}
+#veil{position:fixed;top:0;bottom:0;left:0;right:0;z-index:45;background:#28120870}
+.viewItem #detail{display:block;position:fixed;top:0;bottom:0;right:0;width:min(96vw,430px);margin:0;z-index:50;max-height:100vh;max-height:100dvh;border-radius:20px 0 0 20px;padding:0 18px 25px;overflow:auto}
+#closeItem{display:block;border-radius:25px;padding:8px;margin-left:6px}#closeItem .ico{margin:0}
+#detail>.line:first-child{position:sticky;top:0;z-index:2;background:var(--ivory);padding:12px 0;border-bottom:1px solid var(--line);gap:5px}
+#detail .tag{margin-left:6px}
+#detail label,#detail small{font-size:13px}
+#detail input:not([type=checkbox]),#detail select{font-size:16px}
+.mobileNote{display:block}
+}
+@media(max-width:900px){
+#appHeader .inner{height:auto;display:grid;grid-template-columns:1fr auto;padding:10px 3% 7px;gap:6px}
+nav.top-nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:.72fr 1.3fr repeat(3,1fr);gap:2px}
+nav.top-nav button{padding:8px 1px;font-size:13px}
+.header-right button{padding:6px 12px;font-size:13px}
+html{scroll-padding-top:108px}
+.cover-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(320px,1fr)}.cover-left{padding:38px 6%}.cover-right{min-height:320px}
+.cover-brand span{display:none}
+.cover-grid h1{font-size:46px}.cover-desc{margin:16px 0 22px}
+.ticker{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;letter-spacing:.2px}
+.home-actions{grid-template-columns:1fr 1fr}
+.story-card{grid-template-columns:1fr 1.45fr}.story-body{padding:21px 18px}
+.story-stats{gap:4px}.story-stats span{font-size:11px}
+#homeView .story-img{min-height:290px}
+.kpi-box.hero h1{font-size:22px}
+#basket .buttons>button:first-child{display:none}
+#basket .inner{gap:6px}
+#basket .basketText [data-icon]{display:none}
+.subhead p{font-size:12px}
+}
+@media(max-width:770px){
+#mobileSort{display:block;margin-left:auto;padding:5px;font-size:13px;max-width:114px}
+.productsTitle{gap:8px}.tools{display:grid;grid-template-columns:minmax(64px,1fr) auto auto;width:100%;gap:6px;margin-top:4px}
+.tools input,.tools select,.tools button{font-size:12px;padding:6px}
+.tools input{width:100%;padding-left:29px}
+.search .ico{width:16px!important;height:16px!important;top:12px;left:7px}
+.listing{overflow:visible}
+.listing table,.listing tbody{display:block;min-width:0}
+.listing thead{display:none}
+.listing tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;border-top:1px solid var(--line);gap:10px 0;padding:13px 6px}
+.listing td,.listing td:nth-child(2){padding:0;min-width:0;width:auto;height:auto;display:block;border:0;font-size:13px;overflow-wrap:anywhere}
+.listing tr.sel{box-shadow:inset 3px 0 var(--burgundy)}
+.listing tr.sel td:first-child{box-shadow:none}
+.listing td:first-child{grid-row:1;grid-column:1;justify-self:start;position:relative;z-index:1}
+.listing td:first-child input{margin:5px;width:20px;height:20px}
+.listing td:nth-child(2){grid-row:1;grid-column:1/5;padding-left:33px}
+.listing td:nth-child(9){grid-row:1;grid-column:5}
+.listing td:nth-child(10){grid-row:1;grid-column:6}
+.listing td:nth-child(n+3):before{content:attr(data-label);font-size:11px;font-weight:400;color:var(--muted);display:block;margin-bottom:2px}
+.listing td input[type=number]{width:100%;max-width:62px;height:35px;font-size:16px}
+.listing .prodName{min-height:40px;padding-right:5px;overflow-wrap:anywhere}
+.prodName .riskline{display:none}
+.listing td:nth-child(6) button{max-width:100%}
+}
+@media(max-width:670px){
+.cover-grid{min-height:0;grid-template-rows:auto minmax(235px,1fr)}
+.cover-right{min-height:235px}.cover-left{padding:30px 5%}
+.cover-top{padding:12px 4%}.cover-brand b{font-size:20px}
+.cover-nav{gap:0}.cover-nav button{padding:8px 9px;font-size:12px}
+.cover-left h1{font-size:clamp(32px,10vw,44px);line-height:1.24}
+.eyebrow{font-size:10px;letter-spacing:1.65px;margin-bottom:14px}
+.cover-desc{font-size:14px;margin:14px 0 21px}
+.duo-btns{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.duo-btn{padding:13px 10px;border-radius:13px}
+.duo-btn b{font-size:15px}.duo-btn small{letter-spacing:.5px;font-size:9px;margin-top:4px;white-space:nowrap}
+.stamp{width:76px;height:76px;top:14px;right:12px}.stamp b{font-size:16px}.stamp small{font-size:9px}
+.photo-cap{font-size:11px;left:12px;bottom:12px;padding:7px 10px}
+.ticker{padding:11px 3% calc(11px + env(safe-area-inset-bottom));font-size:clamp(9px,2.7vw,12px);letter-spacing:0}
+.seal{padding:13px 26px}.seal b{font-size:40px}.seal i{font-size:16px}
+#homeView{padding:14px 3% 40px}.story-card{grid-template-columns:1fr;border-radius:18px}
+#homeView .story-img{min-height:clamp(125px,35vw,185px)}
+.story-body{padding:18px 5%}.story-body h2{font-size:clamp(21px,6.7vw,29px);margin-bottom:15px}
+.story-stats{padding-top:12px;grid-template-columns:.9fr 1fr 1fr}
+.story-stats strong{font-size:24px}.story-stats span{font-size:clamp(9px,2.8vw,12px)}
+.home-actions{margin-top:12px;gap:9px}
+.act-card{padding:14px 10px;border-radius:14px;gap:2px}
+.act-card b{font-size:17px;margin-top:4px}
+.act-card small{font-size:clamp(9px,2.6vw,11px);letter-spacing:1px}
+.act-card p{font-size:clamp(11px,3.1vw,13px)}
+.flow-strip{grid-template-columns:1fr;margin-top:18px;padding-top:14px;gap:12px}
+.flow-item{border-right:0;padding-right:0}.flow-item h3{display:inline-block;margin:0 0 3px 10px;font-size:16px}
+main.workspace{padding:12px 2.5% calc(105px + env(safe-area-inset-bottom))}
+.kpi-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.kpi-box.hero{grid-column:1/-1;padding:12px 14px}
+.kpi-box{padding:11px;border-radius:14px}.kpi-box strong{font-size:24px}.kpi-box.hero h1{margin:0 0 2px;font-size:20px}
+.panel{margin-top:11px;padding:14px}.goods{padding:13px 8px}
+.settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.settings label:nth-child(5),.settings button{grid-column:1/-1}
+.settings select,.settings input{font-size:15px;font-weight:400;color:var(--ink)}
+#run{min-height:42px}
+#basket .inner{padding:9px 3% calc(9px + env(safe-area-inset-bottom))}
+#basket .buttons button{font-size:13px;padding:10px}
+#sum.attention{order:3;max-width:100%;width:100%;font-size:11px}
+#tip{bottom:105px}
+.viewItem #detail{top:auto;left:0;width:100%;height:88vh;height:88dvh;border-radius:22px 22px 0 0;padding-bottom:calc(25px + env(safe-area-inset-bottom))}
+#detail .tag{display:none}#showDaily{margin-left:auto}
+.subhead{display:block}.subhead h1{font-size:22px}.subhead [data-back]{display:none}
+.snapshot{gap:7px}
+.snapshot>*{padding:11px 7px;flex-direction:column;border-radius:13px;font-size:12px;align-items:flex-start}
+.snapshot b{font-size:22px}
+#cmpWrap{max-height:55vh}
+#cmpWrap tr>:first-child{min-width:80px;width:80px;font-size:12px}
+#cmpWrap tr>:nth-child(2){min-width:62px;width:65px}
+#cmpWrap th,#cmpWrap td{padding:8px 5px}
+#cmpWrap .pcol{min-width:149px}#cmpWrap .pcol:nth-child(3){min-width:113px}
+#cmpWrap .colhdr{flex-wrap:wrap}
+#ai .line>button,#dataBar .line>button{padding:9px;font-size:13px;margin-right:5px}
+dialog{padding:15px;width:94vw}#guide .inner{padding:0 16px 16px}#guide .head{padding:12px 14px}
+#guide .head h2{font-size:17px}#guide li{margin:11px 0}
+}
+@media(max-width:375px){
+.coverGuide{display:none}.brand-link small{display:none}
+nav.top-nav button{font-size:12px}
+.act-card{padding:12px 8px}.act-card p{font-size:11px}
+.tools{grid-template-columns:1fr 1fr}.tools .search{grid-column:1/-1}
+.kpi-box{padding:10px 8px}.kpi-box small{font-size:11px}
+.listing td{font-size:12px}.listing td:nth-child(n+3):before{font-size:10px}
+#review .ico{display:none}.subhead p{font-size:12px}
+}
+.cover-grid{grid-template-rows:minmax(0,1fr);align-content:stretch}
+#cmpNow,#detail .tag{margin-left:8px}
+#cmp .line{row-gap:8px}
+#cmp .line h2{margin-bottom:0}
+#guide [open] summary{margin-bottom:9px}
+#guide details{scroll-margin-top:72px}
+#guide .inner{overflow-wrap:anywhere}
+#guide .head{flex-wrap:nowrap}
+@media(min-width:771px){.tools,.buttons{gap:0}.tools>*+*,.buttons>*+*{margin-left:8px}}
+@media(max-width:900px){
+.cover-grid{display:flex;flex:1 0 auto;flex-direction:column}
+.cover-right{flex:auto}
+}
+@media(max-width:670px){
+#cmpNow{order:3;width:100%;margin:5px 0 0}
+#cmp .line h2{font-size:17px}
+#addCol{font-size:12px;padding:7px}
+.cover-grid{min-height:calc(100vh - 118px);min-height:calc(100svh - 118px)}
+.cover-right{min-height:245px}
+.cover-left{flex:none}
+}
+@media(max-width:350px){
+.header-right button{padding:6px 9px}
+.act-card small{letter-spacing:.4px}
+.act-card p{font-size:10.5px}
+}
+@media(min-width:901px){
+.cover-grid{min-height:max(560px,calc(100vh - 116px));min-height:max(560px,calc(100svh - 116px))}
+#coverView{display:grid;grid-template-rows:auto 1fr auto}
+.cover-left{padding-left:9.75%}
+}
+@media(min-width:901px) and (max-width:1080px){
+.cover-left{padding:4vw 3vw}
+}
+@media(max-width:900px) and (min-width:671px){
+.cover-grid{min-height:calc(100vh - 127px);min-height:calc(100svh - 127px)}
+}
+@media(max-width:580px){
+.cover-nav .coverGuide{display:block}
+.cover-nav button{padding:7px 7px}
+}
+@media(max-width:350px){.cover-nav button{padding:6px 5px;font-size:11px}.cover-brand b{font-size:18px;letter-spacing:1px}}
+@media(max-width:840px) and (max-height:500px){
+#appHeader{position:static}
+html{scroll-padding-top:5px}
+#cmpWrap{max-height:80vh}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 1. 引导封面页 ===== -->
+<section id="coverView">
+  <div class="cover-top">
+    <div class="cover-brand">
+      <b class="serif">麦悦智补</b>
+      <span>MAIYUE BAKERY OPS</span>
+    </div>
+    <div class="cover-nav">
+      <button onclick="openApp('homeView')">功能首页</button>
+      <button class="coverGuide" onclick="showGuide()">使用指南</button>
+      <button class="cta" onclick="openApp('desk')">立即进入</button>
+    </div>
+  </div>
+
+  <div class="cover-grid">
+    <div class="cover-left">
+      <div class="eyebrow">Fresh Bakery Replenishment · 2026</div>
+      <h1 class="serif">每天早一点，<br>补货<em>准</em>一点。</h1>
+      <p class="cover-desc">面向烘焙门店的次日补货决策平台</p>
+      <div class="duo-btns">
+        <button class="duo-btn coffee" onclick="openApp('desk')">
+          <b>进入补货工作台</b>
+          <small>ORDER WORKBENCH</small>
+        </button>
+        <button class="duo-btn caramel" onclick="openApp('comparePage')">
+          <b>查看方案对比</b>
+          <small>SCENARIO COMPARE</small>
+        </button>
+      </div>
+    </div>
+    <div class="cover-right">
+      <div class="stamp">
+        <small>次日到店</small>
+        <b>08:00</b>
+        <small>每日一配</small>
+      </div>
+      <div class="paper-art" aria-hidden="true"><div class="seal"><small>MAIYUE &nbsp; BAKERY</small><b>麦悦</b><i>fresh every day</i></div></div><img onerror="this.hidden=true" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85" alt="现烤天然酵种法棍与可颂实拍图">
+      <div class="photo-cap">天然酵种 · 每日现烤 · 总部仓配直达</div>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <span>• 10 家门店 · 11 款日常面包</span>
+    <span>• 30 天模拟台账 · 离线可用</span>
+    <span>• 报损与缺货双维度预警</span>
+    <span>• WORKBUDDY AI 复核协同</span>
+  </div>
+</section>
+
+<!-- ===== 2. 顶部全局导航 ===== -->
+<header id="appHeader" hidden>
+  <div class="inner">
+    <button class="brand-link" onclick="showCover()" title="返回品牌封面">
+      <b class="serif">麦悦智补</b>
+      <small>V3.3</small>
+    </button>
+    <nav class="top-nav">
+      <button class="navbtn" data-go="homeView">首页</button>
+      <button class="navbtn" data-go="desk">补货工作台</button>
+      <button class="navbtn" data-go="comparePage">方案对比</button>
+      <button class="navbtn" data-go="aiPage">AI 复核</button>
+      <button class="navbtn" data-go="dataPage">数据管理</button>
+    </nav>
+    <div class="header-right">
+      <span class="mode-pill" id="modeTag">教学数据 · 演示版</span>
+      <button id="guideBtn" type="button">使用指南</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 3. 功能首页 ===== -->
+<section id="homeView" hidden>
+  <div class="story-card">
+    <div class="story-img">
+      <div class="paper-art" aria-hidden="true"><div class="seal"><small>MAIYUE &nbsp; BAKERY</small><b>麦悦</b><i>fresh every day</i></div></div><img onerror="this.hidden=true" referrerpolicy="no-referrer" src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1100&q=85" alt="现烤可颂与烘焙面包">
+    </div>
+    <div class="story-body">
+      <div class="eyebrow">01 / DAILY REPLENISHMENT</div>
+      <h2 class="serif"><span>闭店前的每一次核对，</span><span>都决定明早的柜台。</span></h2>
+
+      <div class="story-stats">
+        <div><strong id="hGoal">—</strong><span>需求目标（件）</span></div>
+        <div><strong id="hLoss">—</strong><span>损耗超 8%（款）</span></div>
+        <div><strong id="hShort">—</strong><span>有缺货记录（款）</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-actions">
+    <button class="act-card dark" onclick="openApp('desk')">
+      <small>Order Workbench</small>
+      <b>补货工作台</b>
+      <p>核对供货与申请量</p>
+    </button>
+    <button class="act-card" onclick="openApp('comparePage')">
+      <small>Scenario Compare</small>
+      <b>方案对比</b>
+      <p>比较不同活动系数</p>
+    </button>
+    <button class="act-card" onclick="openApp('aiPage')">
+      <small>AI Review</small>
+      <b>AI 复核</b>
+      <p>与 WorkBuddy 核查风险</p>
+    </button>
+    <button class="act-card" onclick="openApp('dataPage')">
+      <small>Data Console</small>
+      <b>数据管理</b>
+      <p>导入台账或下载模板</p>
+    </button>
+  </div>
+
+  <div class="flow-strip">
+    <div class="flow-item"><span>STEP 01</span><h3 class="serif">选门店与核对供货</h3><p>选定门店和日期，逐款核实在途数量</p></div>
+    <div class="flow-item"><span>STEP 02</span><h3 class="serif">调系数与看预警</h3><p>优先核查损耗超 8% 或常缺货的商品</p></div>
+    <div class="flow-item"><span>STEP 03</span><h3 class="serif">复核并导出草稿</h3><p>店长核对数量和调整原因后保存草稿</p></div>
+  </div>
+</section>
+
+<!-- ===== 4. 核心工作台 ===== -->
+<main class="workspace" id="mainWrap" hidden>
+  <!-- 工作台视图 -->
+  <p id="lead" hidden></p><div id="desk" class="view">
+    <div class="kpi-row">
+      <div class="kpi-box hero">
+        <h1 class="serif">次日补货计划</h1>
+        <small id="arrival">兴业店 · 每日一配 08:00 到店</small>
+      </div>
+      <div class="kpi-box"><small>需求目标</small><strong id="goal">—</strong> <span class="muted">件</span></div>
+      <div class="kpi-box"><small>供货待核</small><strong id="pendingN">—</strong> <span class="muted">款</span></div>
+      <div class="kpi-box"><small>可申请商品</small><strong id="allowed">—</strong> <span class="muted">款</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="settings">
+        <label>门店<select id="shop"></select></label>
+        <label>闭店日期<select id="day"></select></label>
+        <label>销量窗口<select id="win"><option value="15">近 15 天</option><option value="7">近 7 天</option></select></label>
+        <label>全店活动系数<input id="factor" type="number" min="0.1" max="3" step="0.01" value="1"></label>
+        <label>次日供货核对
+          <select id="known">
+            <option value="0">尚未核实</option>
+            <option value="1">演示假设 · 其余无配货</option>
+            <option value="2">仓配已确认 · 其余无配货</option>
+          </select>
+        </label>
+        <button class="primary" id="run" type="button">生成建议</button>
+      </div>
+      <p id="status"></p>
+    </div>
+
+<div class="cols">
+<section class="panel goods">
+ <div class="line productsTitle"><div><h2>商品清单 <span id="goodCount"></span></h2><span id="title" hidden></span></div><select aria-label="商品排序" id="mobileSort"><option value="id">按商品编号</option><option value="loss">损耗率优先</option><option value="days">缺货天数优先</option></select>
+<div class="line tools"><label class="search"><span data-icon="search"></span><input id="findItem" placeholder="搜索商品或编号" aria-label="搜索商品或编号" type="search"></label>
+<select id="rowFilter" aria-label="筛选商品"><option value="all">全部状态</option><option value="pending">待核供货</option><option value="ok">可申请</option><option value="picked">已选商品</option><option value="loss">损耗超 8%</option><option value="short">有缺货</option><option value="stop">已暂停</option></select>
+<button id="all" type="button">全选可申请项</button></div></div>
+ 
+ 
+ <div class="scroll listing">
+  <table>
+   <thead><tr>
+    <th>选用</th>
+    <th><button class="sort" data-sort="id" type="button">商品</button></th>
+    <th>日均销量</th>
+    <th><button class="sort" data-sort="loss" type="button">损耗率</button></th>
+    <th><button class="sort" data-sort="days" type="button">缺货天</button></th>
+    <th>系数</th>
+    <th>目标量</th>
+    <th>已配</th>
+    <th>建议量</th>
+    <th>店长量</th>
+   </tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+ </div>
+ <p id="empty" class="muted" hidden>没有符合条件的商品。请清空搜索或更换筛选条件。</p>
+ <p class="muted listFoot">点商品名称核对供货，点系数设置单品活动。橙色为损耗超过 8%，蓝色为出现缺货。</p>
+</section>
+<aside class="panel" id="detail"></aside></div>
+<div id="veil" hidden></div>
+<div id="basket"><div class="inner"><div class="basketText"><span data-icon="cart"></span><div><strong id="qtySummary"></strong><small id="saved"></small></div></div><p id="sum"></p><div class="line buttons"><button data-go="aiPage"><span data-icon="ai"></span>AI 复核</button><button id="review" class="primary">核对要货草稿</button></div></div></div>
+</div>
+<div id="comparePage" class="view" hidden><section id="cmp" class="cmp panel" aria-label="活动系数并排对比">
+ <div class="line"><h2>活动系数并排对比</h2><span class="muted" id="cmpNow"></span><button id="addCol" type="button">＋ 增加对比列</button></div>
+ <p class="muted mobileNote">左右滑动查看各方案，第一列固定显示商品名</p><details class="cmpHelp"><summary>对比与采用规则</summary><p class="muted">基准固定为 1.00。每列可选“全店”或“仅单品”：全店系数作用于全部商品；“仅单品”只放大所选商品，其余按基准 1.00 计算，并可附理由。直接在表头改系数，表格即时重算目标量（含净新增预订）、相对基准增量与扣减已核实供货后的建议量。点“采用”才写入主表（已录供货保留，勾选与店长量重置）：“仅单品”采用后该商品成为本行单品系数，优先于全店，其余商品恢复跟随全店 1.00。最多对比 4 列。</p>
+ </details><p id="cmpMsg" class="muted" role="status"></p>
+ <div id="cmpEmpty" class="muted">生成建议后，这里并排显示基准与各对比列的目标量、增量及扣减供货后的建议量。</div>
+ <div id="cmpWrap" class="scroll" hidden><table><thead id="cmpHead"></thead><tbody id="cmpBody"></tbody><tfoot id="cmpFoot"></tfoot></table></div>
+ <p class="muted">目标量 = 向上取整（日均销量 × 系数）＋ 净新增预订；建议量 = max(0，目标量 − 已核实有效供货)。金额与收益不在本表推算。</p>
+</section>
+</div>
+<div id="aiPage" class="view" hidden><section class="wb panel">
+<details id="ai" open>
+ <summary>AI 复核</summary>
+ <p>核对供货和预订后，将任务交给 WorkBuddy 处理。复核意见仅供参考，不会修改店长量或提交要货单。</p>
+ <div class="line">
+  <button id="wbStart" class="primary" type="button">AI复核</button>
+  <button id="wbRetry" type="button" hidden>重新复核</button>
+  <span id="wbState" class="muted">尚未复核</span>
+ </div>
+ <details id="wbConn" open>
+  <summary>连接设置与文件传递</summary><p id="linkInfo"></p>
+  <div class="line">
+   <button id="wbBind" type="button">连接文件夹</button>
+   <button id="wbReauth" type="button" hidden>重新连接</button>
+   <button id="wbFetch" type="button" hidden>刷新复核意见</button>
+   <button id="draftDown" type="button">下载草稿副本</button>
+   <button id="taskDown" type="button">下载任务文件</button>
+   <button id="importBtn" type="button">导入复核意见</button>
+   <input id="resultFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="muted">电脑端可连接项目文件夹或其中的「03_AI复核」。请先在 WorkBuddy 配置并运行处理任务，网页只负责写入任务与读取结果。也可手动下载任务，交给 WorkBuddy 后导入复核意见。</p>
+ </details>
+ <p id="wbHint" role="status"></p><p id="aiMsg" class="muted"></p>
+ <div id="aiReview" class="note" hidden></div>
+</details>
+<details class="how"><summary>如何用 WorkBuddy 复核？</summary>
+<p>首次连接时，选择含有“待处理任务”和“复核结果”的 03_AI复核 文件夹。也可以直接下载任务文件，在 WorkBuddy 里附上这个 JSON，再复制下方指令。</p>
+<textarea id="wbPrompt" readonly rows="7">请读取本次麦悦智补任务 JSON，按报损和缺货找出需核查的商品，说明具体证据及店长、仓配应执行的核查动作。待核量禁止按零计算，不代替下单。只使用输入数据，生成 UTF-8 JSON 文件，文件名为任务编号加“_结果.json”。顶层字段“接口版本”固定为“MAIYUE_RESULT_V1”，“任务编号”“决策数据指纹”“门店编号”“闭店日期”从输入原样复制，“参考窗口”取输入的“历史参考窗口”数值。提供字符串字段“复核时间”“总体复核意见”“尚未解决的风险”和数组“需要关注的商品”。每个关注项须有字符串字段“商品编号”“具体数据依据”“问题说明”“建议核查事项”“尚未解决的风险”和对象“引用数值”。引用数值仅原样包含该商品非空的“窗口总销量”“报损总量”“缺货天数”，数值类型。不要写入未经核实的数字。若已授权本地队列，将结果放在 03_AI复核/复核结果，否则返回文件给我导入。</textarea><button id="copyWB">复制复核指令</button><p>完成后点击“导入复核意见”，选取生成的结果文件。更改决策数据后请重新复核。</p></details></section>
+</div>
+<div id="dataPage" class="view" hidden><section id="dataBar" class="databar panel" aria-label="数据源">
+ <div><b>当前数据</b><span class="badge" id="dataBadge">内置</span><span id="dataLabel"></span></div>
+ <div class="line">
+  <button id="openImp" type="button">导入门店数据</button>
+  <button id="tplBtn" type="button">下载 7 天模板</button>
+  <button id="expBtn" type="button">导出当前数据</button>
+  <button id="resetData" type="button" hidden>恢复内置数据</button>
+ </div>
+</section>
+<p class="muted" id="dataDesc"></p>
+</div><footer id="foot">来源　02 / M01、M02、M07　·　06C / S01　·　07 / W01 十一月明细。仅使用 2026 年 11 月的模拟台账。<br>历史配送已按日结算。次日供货、活动系数均为人工情境输入。正式上线需接入审批与在途台账。</footer>
+<dialog id="dlg">
+ <h2>待店长确认</h2>
+ <pre id="summary"></pre>
+ <label>复核记录（调整数量或系数时必填）<textarea id="reason" placeholder="写明预订、活动、系数调整或缺货等核查结果"></textarea></label>
+ <p id="err" role="alert"></p>
+ <div class="line"><button onclick="$('dlg').close()" type="button">返回修改</button><button class="primary" id="export" type="button">确认并保存草稿</button></div>
+</dialog>
+<dialog id="daily">
+ <div class="line"><h2 id="dailyTitle"></h2><button onclick="$('daily').close()" type="button">关闭</button></div>
+ <div id="dailyBody" class="scroll"></div>
+</dialog>
+<dialog id="impDlg">
+ <h2>导入门店当日数据</h2>
+ <p class="muted">支持 CSV（推荐，可用 Excel 编辑另存）或 JSON。文件只在本机浏览器解析，不上传。导入后替换当前数据并参与测算；刷新页面恢复内置数据。</p>
+ <label class="drop" id="drop">
+  <input type="file" id="impFile" accept=".csv,.json,.txt" style="display:none">
+  <b>点击选择文件</b>，或把 CSV 拖到这里<small>需包含日期、门店编号、产品编号，以及销量、报损、库存、配送签收等字段</small>
+ </label>
+ <div class="line" style="margin-top:10px">
+  <div class="line" style="gap:8px"><button id="tplBtn2" type="button">下载导入模板（7 天示例）</button><button id="expBtn2" type="button">导出当前数据用于修改</button></div>
+  <span class="muted">模板与导出文件可原样再导入</span>
+ </div>
+ <div id="impResult" hidden>
+  <div id="impSummary"></div>
+  <div id="impWarn" class="note" hidden></div>
+  <div id="impErrWrap" hidden>
+   <h2>校验问题（修正后重新导入）</h2>
+   <div class="scroll" style="max-height:210px"><table id="impErrTable"><thead><tr><th>行号</th><th>问题</th></tr></thead><tbody id="impErrs"></tbody></table></div>
+   <p class="muted" id="impMore"></p>
+  </div>
+ </div>
+ <p id="impMsg" role="status"></p>
+ <div class="line"><button id="impCancel" type="button">取消</button><button class="primary" id="impApply" type="button" disabled>开始分析</button></div>
+</dialog>
+
+<p id="tip" role="status"></p>
+</main><dialog id="guide" aria-labelledby="gtitle">
+ <div class="line head"><h2 id="gtitle">麦悦智补 · 使用指南</h2><button onclick="$('guide').close()">关闭</button></div>
+ <div class="inner">
+ <div class="note">先核对供货，再决定要几件。你可以只试一款菠萝包，最后保存要货草稿。整个过程不会向总部下单。</div>
+ <details open><summary>01　第一次试用，跟着菠萝包做一遍</summary>
+ <ol>
+ <li>进入「补货工作台」，选<b>兴业店 S005、2026 年 11 月 26 日、近 15 天</b>，全店活动系数填 <b>1</b>。用内置台账演示时，将「次日供货核对」选为「演示假设 · 其余无配货」，点「生成建议」。</li>
+ <li>搜索「菠萝包」或 PR004，点商品名。电脑看右侧详情，手机从底部展开，向上滑动面板就能找到「核对次日供货」。</li>
+ <li>这 15 天卖出 374 件，平均每天 24.93 件。未单独调整活动、没有额外预订时，向上取整得到<b>目标量 25 件</b>。如有上次试用的记录，先恢复跟随全店，预订填 0 并应用。</li>
+ <li>把「供货状态」选为「在途」，未收数量填 <b>5</b>，次日预计到达填 <b>08:00</b>，勾选「已核对生产日，次日有效且未重复」。点「应用供货并重算」，建议追加应为 <b>25 − 5 = 20 件</b>。</li>
+ <li>手机点面板右上角的 × 返回清单。勾选菠萝包，确认「店长量」为 20，底部应显示「已选 1 款 / 20 件」。点「核对要货草稿」，检查后点「确认并保存草稿」。</li>
+ </ol><button onclick="$('guide').close();openApp('desk')">去补货工作台 →</button></details>
+ <details><summary>02　销量窗口与供货状态</summary>
+ <p>闭店日期是最后一个有完整销售记录的日期。近 7 天更能反映近期变化，近 15 天能平滑短期波动。若历史天数不足，请改为 7 天或选择更晚的闭店日期。</p>
+ <p><b>尚未核实</b>　先看需求目标，再点商品名逐款确认。有「待核」时不能勾选该款，不能把未知供货量当成 0。</p>
+ <p><b>演示假设</b>　仅供课堂试算。未单独填写的商品按无配货计算。</p>
+ <p><b>仓配已确认</b>　只有总部明确其余商品确实没有配货时才选。已逐款登记的供货仍保留。</p>
+ <p>本原型每款记录一笔未收供货。「在途」或「已确认未发」必须次日有效、没有重复登记且预计不晚于 08:00 到店。晚到或可售性不明时请联系仓配，核实后再重算。今天已签收的货不能重复扣减。</p></details>
+ <details><summary>03　读懂目标量、损耗和缺货提醒</summary>
+ <p>试点商品只售一天，假定期初、期末库存均为零。目标量等于日均销量乘活动系数后向上取整，再加净新增预订。目标量减去有效供货就是建议追加量，最低为 0。</p>
+ <p>橙色代表报损占销量与报损合计的比例超过 8%。蓝色代表窗口内有缺货记录，实销量可能低估需求。点「每日明细」查看当日销量、报损与签收记录，再决定是否调整。</p>
+ <p>在「全部状态」里筛选待核、可申请、已选或暂停的商品。手机点「按商品编号」可换排序，电脑点表头排序。「选中筛选项」只更改当前筛选范围内可申请的商品。</p></details>
+ <details><summary>04　设置活动、预订与方案对比</summary>
+ <p>全店系数 1 代表日常水平，1.2 表示预计销量增加 20%。只促销一款时，点该款系数，填写「本行系数」和「调整依据」，点「设为本行系数」。单品系数优先，不与全店系数相乘。</p>
+ <p>在商品详情展开「净新增预订」，只填尚未计入销量或促销预测的额外订单，点「应用预订」。例如上面的菠萝包额外预订 2 件，建议量会从 20 件变成 22 件，手动改过的店长量需另行核对。</p>
+ <p>进入「方案对比」，修改表头的系数或选择「仅单品」。手机左右滑动表格查看各列。试算不改工作台，点「采用」才生效。采用后已录供货保留，勾选和店长量会重置，请重新核对。</p>
+ <button onclick="$('guide').close();openApp('comparePage')">去方案对比 →</button></details>
+ <details><summary>05　WorkBuddy 复核与连接</summary>
+ <p>先应用所有供货、预订和系数修改，再进入「AI 复核」。已有 WorkBuddy 文件夹处理任务时可用连接方式，首次试用也可直接手动传递。</p>
+ <p><b>电脑连接文件夹</b></p>
+ <ol><li>在支持文件夹读写的电脑浏览器打开网页。项目内的「03_AI复核」应包含「待处理任务」和「复核结果」两个子文件夹。</li>
+ <li>点「连接文件夹」，选择项目根目录或「03_AI复核」，允许读写。确认显示「已绑定」后，点「发起 AI 复核」。任务会写入「待处理任务」。</li>
+ <li>在 WorkBuddy 中运行已配置好的处理任务。它需要读取该任务并把结果存到「复核结果」，文件名为任务编号加「_结果.json」。保持网页打开，每 10 秒检查一次，也可点「刷新复核意见」。绑定文件夹本身不会启动 WorkBuddy。</li></ol>
+ <p><b>手机或手动传递</b></p>
+ <ol><li>点「下载任务文件」。展开「如何用 WorkBuddy 复核？」，点「复制复核指令」。将下载的 JSON 文件和指令一起发给 WorkBuddy。</li><li>保存它返回的结果 JSON，回到同一网页点「导入复核意见」，选结果文件。若手机的文件预览器无法运行网页，请用浏览器打开。</li></ol>
+ <p>若提示任务不匹配，核对门店、日期、窗口和申请量是否发生变化。请按当前数据重新复核。AI 只列出风险和建议，最终数量由店长决定。</p>
+ <button onclick="$('guide').close();openApp('aiPage')">去 AI 复核 →</button></details>
+ <details><summary>06　导入自己的门店台账</summary>
+ <p>在「数据管理」点「下载 7 天模板」，保留表头，按日期、门店、商品逐日填入销量、报损、缺货和配送记录。用 Excel 编辑后另存为 CSV，至少准备连续 7 天。同一门店、商品和日期只保留一行。</p>
+ <p>点「导入门店数据」选择 CSV 或 JSON。校验失败时按提示修正行号对应的数据。通过后点「开始分析」，回到工作台检查门店、日期和窗口，再核实次日供货。</p>
+ <p>导入的数据只在当前页面生效。刷新或关闭前，点「导出当前数据」留存台账，并单独保存要货草稿。「恢复内置数据」会切回教学台账。</p>
+ <button onclick="$('guide').close();openApp('dataPage')">去数据管理 →</button></details>
+ <details><summary>07　草稿按钮与保存位置</summary>
+ <p>至少勾选一款已核实商品。店长量应为 1 至 9999 的整数，不申请时取消勾选。若底部提示有未应用的录入，点提示返回对应商品，应用供货、活动或预订。</p>
+ <p>调整数量或系数时，在「复核记录」写明依据，例如「明早团购新增 3 件，已向仓配核实未重复」。核对后保存。已绑定时文件进入「03_AI复核」下的「要货草稿」，未绑定时由浏览器下载 JSON。</p>
+ <p>「草稿已保存」表示浏览器暂存了进度。正式留档请使用「确认并保存草稿」。本页不会提交总部或取消既有单据。</p></details>
+ </div>
+</dialog>
+<script>
+let db={"shops":{"S001":"南滨店","S002":"长平店","S003":"阳光店","S004":"紫云店","S005":"兴业店","S006":"月季店","S007":"世贸店","S008":"庐山店","S009":"鮀浦店","S010":"金凤店"},"products":{"PR003":"肉松面包","PR004":"菠萝包","PR005":"红豆面包","PR006":"椰蓉面包","PR007":"奶油面包","PR008":"香肠面包","PR009":"芝士面包","PR010":"牛角面包","PR012":"巧克力面包","PR014":"蒜香法棍","PR015":"培根芝士面包"},"rows":{"S001":{"PR003":[[51,6,0,57,57,0],[36,0,1,37,36,0],[38,6,0,44,44,0],[36,4,0,40,40,0],[49,0,1,49,49,0],[43,0,1,43,43,0],[40,4,0,45,44,0],[48,0,1,48,48,0],[27,20,0,47,47,0],[39,0,1,40,39,0],[38,8,0,47,46,0],[33,11,0,45,44,0],[43,0,1,43,43,0],[49,0,1,50,49,0],[33,16,0,50,49,0],[35,6,0,42,41,0],[39,4,0,44,43,0],[46,0,1,46,46,0],[40,6,0,46,46,0],[41,0,1,41,41,0],[49,0,1,49,49,0],[50,0,1,51,50,0],[37,0,1,37,37,0],[31,0,1,31,31,0],[37,0,1,37,37,0],[43,3,0,47,46,0],[40,5,0,45,45,0],[45,3,0,49,48,0],[36,22,0,58,58,0],[38,0,0,38,38,0]],"PR004":[[47,0,1,47,47,0],[37,0,1,37,37,0],[23,14,0,37,37,0],[43,0,1,44,43,0],[33,3,0,37,36,0],[41,0,1,42,41,0],[38,0,1,39,38,0],[51,0,1,52,51,0],[38,0,1,38,38,0],[32,0,1,32,32,0],[37,0,1,38,37,0],[32,0,1,33,32,0],[32,7,0,39,39,0],[39,0,1,40,39,0],[55,2,0,58,57,0],[35,0,1,36,35,0],[38,0,0,39,38,0],[36,1,0,37,37,0],[34,5,0,39,39,0],[39,0,1,39,39,0],[44,0,1,45,44,0],[49,0,1,50,49,0],[27,1,0,28,28,0],[26,3,0,29,29,0],[28,12,0,41,40,0],[34,12,0,46,46,0],[34,0,1,35,34,0],[42,0,0,43,42,0],[47,0,1,48,47,0],[33,0,1,33,33,0]],"PR005":[[31,4,0,36,35,0],[17,10,0,27,27,0],[25,4,0,29,29,0],[23,0,1,23,23,0],[32,1,0,33,33,0],[27,0,1,27,27,0],[33,0,1,34,33,0],[38,0,1,38,38,0],[17,14,0,31,31,0],[26,0,1,26,26,0],[24,5,0,30,29,0],[30,0,1,30,30,0],[19,4,0,23,23,0],[30,0,1,30,30,0],[38,0,1,38,38,0],[22,3,0,25,25,0],[27,0,1,28,27,0],[28,0,1,28,28,0],[25,0,0,25,25,0],[24,0,1,24,24,0],[27,0,1,27,27,0],[33,0,1,34,33,0],[19,5,0,24,24,0],[29,2,0,32,31,0],[25,0,1,25,25,0],[21,11,0,32,32,0],[30,0,1,31,30,0],[31,3,0,34,34,0],[33,7,0,40,40,0],[25,0,1,25,25,0]],"PR006":[[18,7,0,26,25,0],[17,0,1,18,17,0],[19,1,0,20,20,0],[10,6,0,16,16,0],[16,0,1,16,16,0],[18,0,1,18,18,0],[14,9,0,23,23,0],[21,0,0,21,21,0],[18,0,1,18,18,0],[11,5,0,16,16,0],[17,0,1,17,17,0],[14,2,0,16,16,0],[15,1,0,16,16,0],[19,3,0,22,22,0],[17,11,0,29,28,0],[18,0,1,18,18,0],[16,0,1,16,16,0],[12,3,0,15,15,0],[17,0,1,17,17,0],[14,0,0,14,14,0],[19,1,0,20,20,0],[10,9,0,19,19,0],[16,0,1,16,16,0],[15,0,1,15,15,0],[13,3,0,16,16,0],[19,0,0,19,19,0],[17,3,0,20,20,0],[21,0,1,21,21,0],[13,12,0,25,25,0],[9,10,0,19,19,0]],"PR007":[[28,0,1,28,28,0],[25,1,0,27,26,0],[25,0,1,26,25,0],[25,0,1,25,25,0],[20,8,0,28,28,0],[26,0,1,26,26,0],[31,2,0,34,33,0],[32,0,1,33,32,0],[28,0,0,28,28,0],[23,4,0,28,27,0],[20,8,0,29,28,0],[17,8,0,26,25,0],[24,0,1,25,24,0],[31,0,1,32,31,0],[33,2,0,35,35,0],[21,0,1,21,21,0],[21,0,1,21,21,0],[27,0,1,28,27,0],[16,10,0,27,26,0],[20,3,0,23,23,0],[25,0,1,25,25,0],[26,3,0,30,29,0],[22,0,1,23,22,0],[18,0,1,18,18,0],[21,3,0,24,24,0],[19,0,1,19,19,0],[24,0,1,24,24,0],[16,12,0,28,28,0],[31,4,0,36,35,0],[21,1,0,22,22,0]],"PR008":[[33,0,1,33,33,0],[23,3,0,26,26,0],[22,7,0,30,29,0],[34,0,1,34,34,0],[16,12,0,28,28,0],[28,0,1,28,28,0],[40,0,1,40,40,0],[29,0,1,29,29,0],[25,3,0,28,28,0],[27,0,1,27,27,0],[27,0,1,28,27,0],[26,0,1,26,26,0],[22,0,1,22,22,0],[25,11,0,36,36,0],[29,0,1,29,29,0],[27,0,1,28,27,0],[22,2,0,24,24,0],[23,6,0,29,29,0],[27,0,1,28,27,0],[28,0,1,28,28,0],[28,3,0,32,31,0],[32,3,0,35,35,0],[26,2,0,28,28,0],[16,13,0,29,29,0],[27,0,1,27,27,0],[27,0,1,27,27,0],[20,8,0,28,28,0],[26,12,0,39,38,0],[29,4,0,33,33,0],[26,0,1,26,26,0]],"PR009":[[21,3,0,24,24,0],[20,0,0,20,20,0],[19,0,1,21,19,0],[15,1,0,16,16,0],[18,0,1,19,18,0],[17,0,1,17,17,0],[22,0,1,23,22,0],[20,0,1,21,20,0],[24,0,0,24,24,0],[18,0,1,19,18,0],[18,0,1,18,18,0],[23,0,1,23,23,0],[12,12,0,24,24,0],[29,0,1,30,29,0],[25,0,1,26,25,0],[21,4,0,26,25,0],[18,2,0,21,20,0],[19,0,1,19,19,0],[19,0,1,20,19,0],[15,5,0,20,20,0],[21,0,1,21,21,0],[17,4,0,21,21,0],[16,2,0,19,18,0],[14,8,0,22,22,0],[13,2,0,15,15,0],[17,0,1,17,17,0],[18,1,0,20,19,0],[21,0,1,22,21,0],[25,0,1,26,25,0],[14,1,0,15,15,0]],"PR010":[[25,0,1,25,25,0],[23,2,0,25,25,0],[23,1,0,24,24,0],[25,0,1,25,25,0],[21,2,0,23,23,0],[17,8,0,26,25,0],[22,10,0,33,32,0],[31,1,0,33,32,0],[21,0,1,21,21,0],[22,6,0,29,28,0],[26,2,0,29,28,0],[21,0,1,21,21,0],[18,0,1,18,18,0],[12,14,0,27,26,0],[29,0,1,29,29,0],[17,4,0,21,21,0],[14,11,0,26,25,0],[18,5,0,23,23,0],[26,0,1,26,26,0],[14,5,0,19,19,0],[23,1,0,24,24,0],[27,1,0,28,28,0],[18,3,0,22,21,0],[15,4,0,19,19,0],[20,0,1,20,20,0],[28,0,0,28,28,0],[18,3,0,21,21,0],[24,2,0,26,26,0],[15,12,0,27,27,0],[14,4,0,18,18,0]],"PR012":[[25,1,0,26,26,0],[10,8,0,18,18,0],[21,0,1,21,21,0],[19,0,1,19,19,0],[18,6,0,25,24,0],[20,0,1,20,20,0],[22,0,1,23,22,0],[30,0,1,30,30,0],[14,9,0,24,23,0],[19,0,1,20,19,0],[19,6,0,25,25,0],[20,0,0,20,20,0],[15,5,0,20,20,0],[21,4,0,25,25,0],[24,0,1,24,24,0],[18,0,1,18,18,0],[15,0,1,15,15,0],[21,0,1,22,21,0],[11,8,0,20,19,0],[14,9,0,23,23,0],[23,0,1,23,23,0],[23,0,1,24,23,0],[17,0,1,18,17,0],[14,2,0,16,16,0],[14,8,0,23,22,0],[18,5,0,23,23,0],[18,0,1,18,18,0],[20,0,1,20,20,0],[23,2,0,25,25,0],[18,0,1,19,18,0]],"PR014":[[12,1,0,14,13,0],[11,0,1,11,11,0],[11,0,1,12,11,0],[9,1,0,10,10,0],[9,1,0,10,10,0],[4,5,0,9,9,0],[12,0,1,12,12,0],[12,0,1,12,12,0],[9,2,0,11,11,0],[7,1,0,8,8,0],[10,0,1,10,10,0],[10,0,1,10,10,0],[10,0,0,10,10,0],[6,7,0,13,13,0],[10,0,0,10,10,0],[9,0,1,9,9,0],[8,0,1,8,8,0],[8,1,0,9,9,0],[7,2,0,9,9,0],[2,8,0,10,10,0],[9,0,1,9,9,0],[5,6,0,11,11,0],[9,0,0,9,9,0],[2,7,0,9,9,0],[10,0,1,10,10,0],[10,0,0,10,10,0],[8,0,1,8,8,0],[7,4,0,12,11,0],[12,0,1,12,12,0],[10,0,1,10,10,0]],"PR015":[[21,0,1,22,21,0],[18,2,0,20,20,0],[15,0,1,15,15,0],[20,1,0,22,21,0],[20,0,1,21,20,0],[17,2,0,19,19,0],[23,0,1,24,23,0],[26,0,1,26,26,0],[19,1,0,21,20,0],[12,2,0,14,14,0],[14,0,1,14,14,0],[15,0,1,15,15,0],[15,0,1,16,15,0],[16,8,0,25,24,0],[22,0,1,22,22,0],[13,0,0,13,13,0],[14,0,1,15,14,0],[7,17,0,24,24,0],[17,2,0,19,19,0],[15,0,0,16,15,0],[14,3,0,17,17,0],[22,1,0,24,23,0],[11,3,0,14,14,0],[7,10,0,17,17,0],[17,1,0,18,18,0],[12,4,0,16,16,0],[16,0,1,16,16,0],[17,0,1,18,17,0],[22,0,1,22,22,0],[17,0,1,18,17,0]]},"S002":{"PR003":[[41,0,1,41,41,0],[22,12,0,35,34,0],[35,5,0,40,40,0],[27,11,0,38,38,0],[27,0,1,27,27,0],[14,15,0,29,29,0],[28,16,0,44,44,0],[38,0,1,38,38,0],[25,4,0,29,29,0],[22,5,0,27,27,0],[27,4,0,31,31,0],[27,6,0,33,33,0],[33,1,0,34,34,0],[36,6,0,42,42,0],[29,12,0,41,41,0],[25,0,1,25,25,0],[34,0,0,34,34,0],[21,10,0,31,31,0],[35,6,0,41,41,0],[31,0,1,31,31,0],[35,6,0,41,41,0],[28,11,0,39,39,0],[26,0,0,26,26,0],[27,0,0,27,27,0],[29,3,0,32,32,0],[26,7,0,33,33,0],[22,8,0,30,30,0],[23,18,0,41,41,0],[27,14,0,41,41,0],[35,0,1,35,35,0]],"PR004":[[23,15,0,38,38,0],[21,0,1,21,21,0],[28,0,1,28,28,0],[24,0,1,24,24,0],[34,0,1,34,34,0],[24,0,1,24,24,0],[21,8,0,29,29,0],[35,0,1,35,35,0],[18,11,0,29,29,0],[29,1,0,30,30,0],[20,7,0,27,27,0],[29,0,1,30,29,0],[22,0,1,22,22,0],[35,1,0,37,36,0],[35,0,1,35,35,0],[25,3,0,28,28,0],[21,3,0,24,24,0],[26,0,1,26,26,0],[23,1,0,24,24,0],[28,0,0,28,28,0],[23,7,0,31,30,0],[27,0,1,27,27,0],[26,0,0,26,26,0],[20,0,1,20,20,0],[26,0,1,27,26,0],[26,0,1,26,26,0],[22,8,0,30,30,0],[22,8,0,30,30,0],[29,1,0,30,30,0],[29,0,1,29,29,0]],"PR005":[[32,0,1,32,32,0],[20,1,0,21,21,0],[12,15,0,27,27,0],[24,6,0,30,30,0],[20,6,0,26,26,0],[20,3,0,23,23,0],[25,4,0,30,29,0],[28,0,1,28,28,0],[24,0,0,24,24,0],[23,4,0,27,27,0],[16,3,0,19,19,0],[20,5,0,25,25,0],[9,11,0,20,20,0],[25,2,0,27,27,0],[28,1,0,29,29,0],[17,0,1,17,17,0],[20,0,1,20,20,0],[20,0,1,20,20,0],[23,5,0,29,28,0],[12,11,0,23,23,0],[28,0,1,28,28,0],[25,0,1,26,25,0],[21,0,1,21,21,0],[19,1,0,20,20,0],[12,15,0,27,27,0],[18,5,0,23,23,0],[18,4,0,22,22,0],[23,0,1,23,23,0],[21,5,0,26,26,0],[14,10,0,24,24,0]],"PR006":[[23,0,1,24,23,0],[16,0,1,16,16,0],[17,2,0,20,19,0],[19,0,1,20,19,0],[19,1,0,20,20,0],[17,1,0,19,18,0],[23,1,0,24,24,0],[26,0,0,27,26,0],[17,0,1,18,17,0],[15,7,0,22,22,0],[18,0,1,18,18,0],[16,4,0,21,20,0],[13,4,0,18,17,0],[32,0,1,32,32,0],[22,0,1,22,22,0],[16,0,1,16,16,0],[11,7,0,18,18,0],[18,3,0,21,21,0],[17,0,0,17,17,0],[20,4,0,24,24,0],[25,5,0,31,30,0],[23,0,1,24,23,0],[15,3,0,18,18,0],[10,10,0,20,20,0],[18,5,0,24,23,0],[17,2,0,20,19,0],[22,0,1,22,22,0],[10,13,0,24,23,0],[23,1,0,25,24,0],[21,0,1,21,21,0]],"PR007":[[25,0,1,25,25,0],[19,1,0,20,20,0],[21,0,1,21,21,0],[7,12,0,19,19,0],[19,0,1,19,19,0],[16,0,1,16,16,0],[19,8,0,27,27,0],[24,3,0,27,27,0],[16,0,1,16,16,0],[16,0,1,16,16,0],[12,10,0,22,22,0],[20,0,1,21,20,0],[19,0,0,19,19,0],[20,0,1,20,20,0],[18,7,0,25,25,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[15,4,0,19,19,0],[21,1,0,22,22,0],[18,1,0,19,19,0],[17,5,0,22,22,0],[24,0,1,24,24,0],[18,0,1,18,18,0],[18,0,1,19,18,0],[20,4,0,25,24,0],[14,7,0,21,21,0],[16,0,1,16,16,0],[21,0,1,21,21,0],[25,0,1,26,25,0],[19,2,0,21,21,0]],"PR008":[[29,0,1,29,29,0],[18,10,0,28,28,0],[24,0,1,24,24,0],[22,0,1,22,22,0],[20,0,1,20,20,0],[20,0,1,20,20,0],[21,6,0,27,27,0],[37,0,1,38,37,0],[25,0,1,25,25,0],[22,0,0,22,22,0],[23,3,0,26,26,0],[24,1,0,25,25,0],[23,2,0,25,25,0],[32,0,0,32,32,0],[37,0,1,37,37,0],[14,6,0,20,20,0],[22,0,1,22,22,0],[26,0,1,26,26,0],[27,1,0,28,28,0],[27,0,1,27,27,0],[24,5,0,30,29,0],[29,0,1,29,29,0],[20,3,0,23,23,0],[20,8,0,28,28,0],[24,0,1,24,24,0],[24,0,1,24,24,0],[23,0,1,23,23,0],[22,3,0,25,25,0],[21,12,0,34,33,0],[24,0,1,24,24,0]],"PR009":[[20,0,1,20,20,0],[11,6,0,17,17,0],[15,2,0,17,17,0],[15,5,0,21,20,0],[11,6,0,17,17,0],[15,0,0,15,15,0],[17,0,1,17,17,0],[19,0,1,19,19,0],[14,0,1,14,14,0],[14,0,1,14,14,0],[15,0,1,15,15,0],[15,0,1,15,15,0],[13,0,1,13,13,0],[20,0,1,20,20,0],[19,2,0,21,21,0],[15,1,0,16,16,0],[15,0,1,15,15,0],[17,0,1,17,17,0],[15,1,0,16,16,0],[16,0,1,16,16,0],[18,0,1,18,18,0],[17,0,1,17,17,0],[16,0,1,16,16,0],[11,5,0,16,16,0],[12,4,0,16,16,0],[19,0,1,19,19,0],[16,0,0,16,16,0],[17,0,1,17,17,0],[20,0,1,20,20,0],[15,1,0,16,16,0]],"PR010":[[13,14,0,28,27,0],[18,0,1,18,18,0],[19,0,1,19,19,0],[22,0,1,22,22,0],[22,0,0,22,22,0],[18,5,0,24,23,0],[24,0,0,25,24,0],[21,0,1,22,21,0],[18,2,0,20,20,0],[12,10,0,22,22,0],[13,7,0,21,20,0],[20,0,1,20,20,0],[22,0,1,22,22,0],[27,0,1,27,27,0],[29,0,1,29,29,0],[18,0,1,18,18,0],[12,8,0,20,20,0],[21,4,0,25,25,0],[23,0,1,23,23,0],[15,3,0,18,18,0],[22,4,0,26,26,0],[20,0,1,20,20,0],[10,13,0,24,23,0],[9,13,0,23,22,0],[13,7,0,20,20,0],[16,0,1,16,16,0],[21,0,1,21,21,0],[25,0,1,25,25,0],[14,5,0,19,19,0],[14,5,0,19,19,0]],"PR012":[[12,2,0,14,14,0],[15,2,0,17,17,0],[11,4,0,15,15,0],[10,2,0,12,12,0],[13,1,0,14,14,0],[16,0,1,16,16,0],[15,0,0,15,15,0],[19,0,1,19,19,0],[12,1,0,13,13,0],[14,0,1,14,14,0],[11,0,1,11,11,0],[10,4,0,14,14,0],[11,2,0,13,13,0],[17,0,1,17,17,0],[19,0,0,19,19,0],[12,0,1,12,12,0],[8,3,0,11,11,0],[5,9,0,14,14,0],[5,9,0,14,14,0],[12,0,1,12,12,0],[15,0,1,15,15,0],[13,0,1,13,13,0],[13,2,0,15,15,0],[7,7,0,14,14,0],[8,4,0,12,12,0],[13,0,1,13,13,0],[12,0,1,12,12,0],[13,5,0,18,18,0],[17,0,1,17,17,0],[10,3,0,13,13,0]],"PR014":[[13,0,0,13,13,0],[7,1,0,8,8,0],[10,1,0,11,11,0],[9,0,1,9,9,0],[9,0,0,9,9,0],[10,0,1,10,10,0],[9,0,1,9,9,0],[10,2,0,12,12,0],[6,1,0,7,7,0],[5,1,0,6,6,0],[7,2,0,9,9,0],[7,0,1,7,7,0],[7,0,0,7,7,0],[5,5,0,11,10,0],[9,2,0,11,11,0],[8,0,1,8,8,0],[9,0,1,9,9,0],[11,0,1,11,11,0],[11,0,1,11,11,0],[9,0,1,9,9,0],[3,6,0,9,9,0],[8,5,0,14,13,0],[5,4,0,9,9,0],[6,2,0,8,8,0],[7,0,1,7,7,0],[10,0,0,10,10,0],[6,0,1,6,6,0],[11,0,1,11,11,0],[8,3,0,11,11,0],[7,0,1,7,7,0]],"PR015":[[15,2,0,18,17,0],[15,0,1,15,15,0],[16,0,1,16,16,0],[9,6,0,15,15,0],[7,6,0,13,13,0],[13,0,1,13,13,0],[16,2,0,19,18,0],[16,0,0,16,16,0],[10,0,1,10,10,0],[10,0,1,10,10,0],[13,2,0,16,15,0],[14,0,1,14,14,0],[8,4,0,12,12,0],[17,0,1,18,17,0],[21,0,1,21,21,0],[14,0,1,14,14,0],[9,6,0,15,15,0],[15,1,0,16,16,0],[15,0,0,15,15,0],[13,1,0,14,14,0],[10,4,0,14,14,0],[13,5,0,18,18,0],[10,2,0,12,12,0],[13,0,1,13,13,0],[13,0,1,13,13,0],[13,0,0,13,13,0],[12,0,1,12,12,0],[14,0,1,14,14,0],[14,0,1,14,14,0],[12,0,1,12,12,0]]},"S003":{"PR003":[[39,0,1,39,39,0],[31,0,1,31,31,0],[32,0,1,32,32,0],[28,0,1,28,28,0],[37,0,1,37,37,0],[31,0,1,31,31,0],[39,0,1,39,39,0],[35,0,1,35,35,0],[29,0,1,29,29,0],[26,0,1,26,26,0],[29,0,1,29,29,0],[31,0,1,31,31,0],[36,0,1,36,36,0],[35,0,1,35,35,0],[37,0,1,37,37,0],[34,0,1,34,34,0],[31,0,1,31,31,0],[28,0,1,28,28,0],[35,0,1,35,35,0],[39,0,1,39,39,0],[38,0,1,38,38,0],[38,0,1,38,38,0],[33,0,1,33,33,0],[29,0,1,29,29,0],[26,0,1,26,26,0],[38,0,1,38,38,0],[36,0,1,36,36,0],[28,1,0,29,29,0],[30,3,0,33,33,0],[27,0,1,27,27,0]],"PR004":[[19,16,0,35,35,0],[24,11,0,35,35,0],[36,0,1,36,36,0],[22,11,0,33,33,0],[29,3,0,32,32,0],[32,0,1,32,32,0],[32,0,1,32,32,0],[39,1,0,40,40,0],[20,17,0,37,37,0],[24,11,0,35,35,0],[35,0,1,35,35,0],[30,0,1,30,30,0],[21,17,0,38,38,0],[24,9,0,33,33,0],[22,20,0,43,42,0],[31,1,0,33,32,0],[27,2,0,29,29,0],[31,0,1,31,31,0],[28,0,1,28,28,0],[32,0,1,32,32,0],[31,0,1,32,31,0],[33,3,0,36,36,0],[27,9,0,36,36,0],[37,0,1,37,37,0],[31,0,1,31,31,0],[31,0,1,31,31,0],[29,3,0,32,32,0],[30,0,1,30,30,0],[31,7,0,38,38,0],[25,10,0,36,35,0]],"PR005":[[32,0,1,32,32,0],[24,0,1,24,24,0],[29,0,0,30,29,0],[27,0,1,27,27,0],[24,5,0,29,29,0],[24,7,0,32,31,0],[23,0,1,23,23,0],[32,0,1,32,32,0],[21,0,1,21,21,0],[22,0,1,22,22,0],[14,13,0,28,27,0],[26,0,1,27,26,0],[26,0,0,27,26,0],[29,7,0,36,36,0],[23,5,0,28,28,0],[24,1,0,25,25,0],[21,0,1,21,21,0],[27,1,0,28,28,0],[22,5,0,27,27,0],[22,5,0,27,27,0],[22,4,0,26,26,0],[24,0,1,24,24,0],[20,0,1,20,20,0],[21,0,1,21,21,0],[28,0,1,28,28,0],[23,0,1,23,23,0],[24,0,1,24,24,0],[20,8,0,28,28,0],[26,9,0,35,35,0],[23,0,1,23,23,0]],"PR006":[[20,0,1,20,20,0],[11,6,0,17,17,0],[22,0,1,23,22,0],[17,0,1,17,17,0],[23,1,0,25,24,0],[23,0,1,24,23,0],[9,13,0,22,22,0],[16,6,0,22,22,0],[21,1,0,23,22,0],[21,0,1,21,21,0],[20,0,1,21,20,0],[16,5,0,22,21,0],[15,0,1,15,15,0],[20,0,1,20,20,0],[22,0,0,22,22,0],[19,0,1,20,19,0],[15,8,0,24,23,0],[15,2,0,17,17,0],[17,0,1,17,17,0],[22,0,1,22,22,0],[17,4,0,21,21,0],[20,0,1,21,20,0],[19,0,1,20,19,0],[20,0,1,20,20,0],[18,4,0,22,22,0],[21,0,1,22,21,0],[22,0,1,22,22,0],[18,3,0,21,21,0],[20,6,0,26,26,0],[25,0,1,25,25,0]],"PR007":[[18,0,1,18,18,0],[17,0,1,17,17,0],[18,0,1,18,18,0],[22,0,1,22,22,0],[20,2,0,22,22,0],[17,0,1,17,17,0],[22,0,0,22,22,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[17,3,0,20,20,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[15,3,0,18,18,0],[19,0,1,19,19,0],[16,0,1,16,16,0],[16,0,1,16,16,0],[14,0,1,14,14,0],[21,0,1,21,21,0],[16,0,1,16,16,0],[16,0,1,16,16,0],[16,0,1,16,16,0],[14,0,1,14,14,0],[11,6,0,17,17,0],[14,2,0,16,16,0],[19,0,0,19,19,0],[19,1,0,20,20,0],[20,0,1,20,20,0],[18,0,1,18,18,0],[20,1,0,21,21,0],[16,7,0,23,23,0]],"PR008":[[23,10,0,34,33,0],[27,0,1,27,27,0],[18,12,0,31,30,0],[21,7,0,28,28,0],[26,1,0,27,27,0],[26,4,0,32,30,0],[27,0,1,27,27,0],[29,0,1,29,29,0],[25,9,0,34,34,0],[23,0,1,23,23,0],[20,6,0,26,26,0],[28,0,1,28,28,0],[19,5,0,24,24,0],[20,10,0,30,30,0],[29,3,0,32,32,0],[19,3,0,22,22,0],[26,0,1,27,26,0],[28,0,0,29,28,0],[24,2,0,26,26,0],[27,0,1,28,27,0],[24,0,1,24,24,0],[26,5,0,31,31,0],[20,2,0,22,22,0],[15,12,0,27,27,0],[26,0,1,26,26,0],[21,6,0,27,27,0],[27,4,0,32,31,0],[14,15,0,29,29,0],[26,0,1,26,26,0],[24,0,1,24,24,0]],"PR009":[[20,0,1,20,20,0],[7,9,0,16,16,0],[16,1,0,17,17,0],[8,7,0,15,15,0],[13,4,0,18,17,0],[14,0,1,14,14,0],[9,10,0,20,19,0],[17,0,1,17,17,0],[14,0,1,14,14,0],[14,3,0,17,17,0],[13,5,0,18,18,0],[14,4,0,18,18,0],[15,0,1,15,15,0],[16,2,0,18,18,0],[10,10,0,20,20,0],[11,4,0,15,15,0],[13,0,1,13,13,0],[13,0,1,13,13,0],[18,0,1,18,18,0],[17,0,1,17,17,0],[10,6,0,16,16,0],[7,9,0,16,16,0],[16,0,1,16,16,0],[13,2,0,15,15,0],[14,3,0,17,17,0],[7,7,0,14,14,0],[14,0,1,14,14,0],[13,0,1,13,13,0],[15,1,0,16,16,0],[16,0,1,16,16,0]],"PR010":[[17,7,0,24,24,0],[19,0,0,19,19,0],[20,2,0,22,22,0],[19,2,0,21,21,0],[14,7,0,21,21,0],[14,3,0,17,17,0],[11,7,0,18,18,0],[19,1,0,20,20,0],[14,6,0,20,20,0],[16,0,1,16,16,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[18,0,0,18,18,0],[9,10,0,19,19,0],[17,0,1,17,17,0],[14,0,1,14,14,0],[18,0,1,18,18,0],[17,0,1,17,17,0],[18,0,1,18,18,0],[19,0,1,19,19,0],[7,14,0,21,21,0],[17,4,0,21,21,0],[16,0,1,16,16,0],[15,0,1,15,15,0],[16,2,0,18,18,0],[18,1,0,19,19,0],[18,0,1,18,18,0],[17,0,1,17,17,0],[21,0,1,21,21,0],[16,0,1,16,16,0]],"PR012":[[16,0,1,17,16,0],[18,0,0,18,18,0],[19,0,1,19,19,0],[18,4,0,22,22,0],[14,3,0,18,17,0],[17,1,0,18,18,0],[16,3,0,19,19,0],[23,2,0,25,25,0],[7,8,0,15,15,0],[13,3,0,17,16,0],[14,5,0,19,19,0],[17,0,1,17,17,0],[15,0,1,15,15,0],[18,0,1,18,18,0],[14,1,0,15,15,0],[14,0,0,14,14,0],[15,0,1,15,15,0],[15,3,0,18,18,0],[19,0,1,19,19,0],[16,2,0,18,18,0],[18,0,1,18,18,0],[15,0,1,16,15,0],[16,0,1,16,16,0],[7,10,0,17,17,0],[17,0,1,17,17,0],[21,0,1,21,21,0],[13,5,0,18,18,0],[16,0,1,16,16,0],[15,6,0,21,21,0],[11,6,0,17,17,0]],"PR014":[[8,2,0,10,10,0],[7,3,0,10,10,0],[10,0,0,10,10,0],[8,3,0,12,11,0],[12,0,0,12,12,0],[11,0,0,11,11,0],[7,4,0,12,11,0],[10,0,1,10,10,0],[8,2,0,10,10,0],[8,0,1,8,8,0],[11,0,1,11,11,0],[9,3,0,12,12,0],[10,1,0,11,11,0],[11,0,1,11,11,0],[9,3,0,12,12,0],[11,0,1,12,11,0],[10,0,1,10,10,0],[10,0,1,10,10,0],[5,5,0,10,10,0],[10,0,0,10,10,0],[10,0,1,10,10,0],[10,0,1,10,10,0],[9,0,1,10,9,0],[9,0,1,9,9,0],[7,3,0,10,10,0],[5,5,0,10,10,0],[8,1,0,9,9,0],[10,0,1,10,10,0],[11,0,1,12,11,0],[10,0,1,10,10,0]],"PR015":[[15,0,1,15,15,0],[6,7,0,13,13,0],[15,0,1,15,15,0],[10,6,0,16,16,0],[13,1,0,14,14,0],[11,0,1,11,11,0],[17,0,0,18,17,0],[6,14,0,20,20,0],[15,0,1,15,15,0],[13,2,0,15,15,0],[6,6,0,12,12,0],[14,1,0,15,15,0],[11,0,0,11,11,0],[14,1,0,15,15,0],[16,0,1,16,16,0],[8,5,0,14,13,0],[9,2,0,11,11,0],[4,12,0,16,16,0],[12,0,1,12,12,0],[10,5,0,15,15,0],[16,0,1,16,16,0],[17,0,1,18,17,0],[12,2,0,14,14,0],[12,0,0,12,12,0],[16,0,1,16,16,0],[13,0,1,13,13,0],[8,6,0,14,14,0],[12,4,0,16,16,0],[12,2,0,14,14,0],[13,0,0,13,13,0]]},"S004":{"PR003":[[34,1,0,35,35,0],[25,8,0,33,33,0],[35,0,1,35,35,0],[34,0,1,34,34,0],[36,0,1,36,36,0],[35,0,0,35,35,0],[39,0,1,39,39,0],[34,9,0,43,43,0],[32,2,0,34,34,0],[26,0,1,26,26,0],[29,7,0,36,36,0],[32,4,0,36,36,0],[31,0,1,31,31,0],[44,0,1,44,44,0],[37,0,1,37,37,0],[28,8,0,36,36,0],[29,0,1,29,29,0],[34,5,0,39,39,0],[28,3,0,31,31,0],[33,0,1,33,33,0],[35,0,1,35,35,0],[17,24,0,41,41,0],[36,0,1,36,36,0],[23,0,1,23,23,0],[26,8,0,34,34,0],[30,0,1,30,30,0],[32,3,0,35,35,0],[32,0,1,32,32,0],[41,0,1,41,41,0],[36,0,1,36,36,0]],"PR004":[[26,0,1,26,26,0],[22,5,0,27,27,0],[23,0,1,23,23,0],[27,0,1,27,27,0],[21,0,1,21,21,0],[22,3,0,25,25,0],[28,0,0,28,28,0],[25,0,1,25,25,0],[19,2,0,21,21,0],[21,0,0,21,21,0],[23,0,1,23,23,0],[23,4,0,27,27,0],[21,5,0,26,26,0],[27,0,1,27,27,0],[23,5,0,28,28,0],[20,0,1,20,20,0],[22,0,1,22,22,0],[17,8,0,25,25,0],[25,0,1,25,25,0],[16,19,0,35,35,0],[19,0,1,19,19,0],[22,0,1,22,22,0],[16,12,0,28,28,0],[21,2,0,23,23,0],[22,1,0,23,23,0],[20,0,1,20,20,0],[24,0,1,24,24,0],[21,0,1,21,21,0],[19,0,1,19,19,0],[16,8,0,24,24,0]],"PR005":[[21,0,0,21,21,0],[18,2,0,20,20,0],[14,0,1,14,14,0],[7,14,0,21,21,0],[19,3,0,22,22,0],[19,0,1,19,19,0],[18,0,1,18,18,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[15,0,1,15,15,0],[15,7,0,22,22,0],[14,7,0,21,21,0],[16,2,0,18,18,0],[21,0,0,21,21,0],[17,2,0,19,19,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[15,2,0,17,17,0],[11,6,0,17,17,0],[18,3,0,21,21,0],[18,0,1,18,18,0],[13,9,0,22,22,0],[15,0,1,15,15,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[9,10,0,19,19,0],[19,0,0,19,19,0],[18,0,1,18,18,0],[16,4,0,20,20,0],[15,5,0,20,20,0]],"PR006":[[14,0,1,14,14,0],[14,2,0,16,16,0],[10,3,0,13,13,0],[15,2,0,17,17,0],[13,0,1,13,13,0],[12,0,1,12,12,0],[16,0,0,16,16,0],[15,0,1,15,15,0],[11,5,0,16,16,0],[13,0,1,13,13,0],[8,9,0,17,17,0],[10,0,1,10,10,0],[12,4,0,16,16,0],[9,8,0,17,17,0],[14,0,1,14,14,0],[7,6,0,13,13,0],[11,0,1,11,11,0],[14,0,1,14,14,0],[13,0,0,13,13,0],[9,4,0,13,13,0],[12,0,1,12,12,0],[13,4,0,17,17,0],[10,0,1,10,10,0],[5,8,0,13,13,0],[13,0,1,13,13,0],[9,5,0,14,14,0],[10,0,1,10,10,0],[12,0,1,12,12,0],[13,0,1,13,13,0],[12,2,0,14,14,0]],"PR007":[[18,0,1,18,18,0],[15,2,0,17,17,0],[16,0,1,16,16,0],[18,7,0,26,25,0],[16,0,1,16,16,0],[16,3,0,19,19,0],[19,0,1,19,19,0],[17,2,0,19,19,0],[17,2,0,19,19,0],[18,0,0,18,18,0],[19,0,0,19,19,0],[9,12,0,22,21,0],[19,0,1,19,19,0],[19,0,1,19,19,0],[15,7,0,22,22,0],[13,2,0,15,15,0],[16,2,0,18,18,0],[18,0,1,18,18,0],[17,0,1,17,17,0],[16,4,0,20,20,0],[20,0,0,20,20,0],[21,1,0,22,22,0],[15,2,0,17,17,0],[16,0,1,16,16,0],[15,0,1,15,15,0],[17,1,0,18,18,0],[20,0,1,20,20,0],[15,3,0,18,18,0],[11,9,0,20,20,0],[18,0,1,18,18,0]],"PR008":[[18,13,0,31,31,0],[29,0,1,29,29,0],[15,9,0,24,24,0],[21,5,0,26,26,0],[22,0,1,22,22,0],[21,0,1,21,21,0],[22,0,1,22,22,0],[27,0,1,27,27,0],[16,5,0,21,21,0],[15,6,0,21,21,0],[20,0,1,20,20,0],[17,12,0,30,29,0],[20,0,0,20,20,0],[22,2,0,24,24,0],[23,0,1,23,23,0],[19,0,1,19,19,0],[21,0,1,21,21,0],[26,0,1,26,26,0],[22,5,0,27,27,0],[21,0,1,21,21,0],[16,10,0,26,26,0],[22,0,1,22,22,0],[18,0,1,18,18,0],[20,1,0,21,21,0],[21,5,0,27,26,0],[24,4,0,28,28,0],[18,8,0,26,26,0],[17,5,0,22,22,0],[24,0,1,24,24,0],[22,0,1,22,22,0]],"PR009":[[14,0,1,14,14,0],[15,0,1,15,15,0],[11,5,0,16,16,0],[13,2,0,15,15,0],[6,11,0,17,17,0],[14,6,0,20,20,0],[16,1,0,17,17,0],[14,1,0,15,15,0],[9,2,0,11,11,0],[11,1,0,12,12,0],[11,7,0,18,18,0],[14,0,1,14,14,0],[13,0,1,13,13,0],[14,0,1,14,14,0],[18,0,1,18,18,0],[12,2,0,14,14,0],[10,5,0,15,15,0],[7,11,0,18,18,0],[14,1,0,15,15,0],[16,0,1,16,16,0],[13,0,1,13,13,0],[14,0,1,14,14,0],[12,1,0,13,13,0],[12,0,1,12,12,0],[16,0,1,16,16,0],[13,2,0,15,15,0],[13,0,1,13,13,0],[14,0,0,14,14,0],[15,1,0,16,16,0],[13,0,1,13,13,0]],"PR010":[[20,0,1,20,20,0],[9,5,0,14,14,0],[12,4,0,16,16,0],[8,9,0,17,17,0],[16,2,0,18,18,0],[15,1,0,16,16,0],[12,7,0,19,19,0],[19,0,1,19,19,0],[14,0,0,14,14,0],[11,0,1,11,11,0],[16,0,1,16,16,0],[13,3,0,16,16,0],[15,0,1,15,15,0],[18,0,1,18,18,0],[15,7,0,22,22,0],[13,2,0,15,15,0],[16,0,1,16,16,0],[12,0,1,12,12,0],[17,0,1,17,17,0],[20,0,1,20,20,0],[14,8,0,22,22,0],[16,3,0,19,19,0],[13,3,0,16,16,0],[6,9,0,15,15,0],[16,0,1,16,16,0],[15,4,0,19,19,0],[15,0,1,15,15,0],[14,1,0,15,15,0],[14,4,0,18,18,0],[12,6,0,18,18,0]],"PR012":[[12,0,1,12,12,0],[13,0,1,13,13,0],[15,0,1,15,15,0],[11,0,1,11,11,0],[11,0,1,11,11,0],[7,4,0,11,11,0],[11,3,0,14,14,0],[12,0,1,12,12,0],[10,3,0,13,13,0],[8,3,0,11,11,0],[7,3,0,10,10,0],[13,1,0,14,14,0],[9,0,1,9,9,0],[11,0,1,11,11,0],[13,0,1,13,13,0],[11,0,0,11,11,0],[9,4,0,13,13,0],[10,1,0,11,11,0],[13,0,1,13,13,0],[7,7,0,14,14,0],[10,2,0,12,12,0],[13,0,1,13,13,0],[12,1,0,13,13,0],[8,2,0,10,10,0],[12,0,1,12,12,0],[9,4,0,13,13,0],[9,0,1,9,9,0],[14,0,1,14,14,0],[9,4,0,13,13,0],[11,5,0,16,16,0]],"PR014":[[8,0,1,8,8,0],[7,0,1,7,7,0],[8,0,0,8,8,0],[7,1,0,8,8,0],[7,0,1,7,7,0],[7,0,0,7,7,0],[9,0,1,9,9,0],[3,5,0,8,8,0],[8,0,1,8,8,0],[3,5,0,8,8,0],[8,1,0,9,9,0],[9,0,1,9,9,0],[7,2,0,9,9,0],[7,3,0,10,10,0],[9,0,1,9,9,0],[5,2,0,7,7,0],[7,0,1,7,7,0],[5,3,0,8,8,0],[5,2,0,7,7,0],[5,2,0,7,7,0],[3,3,0,6,6,0],[9,0,1,9,9,0],[5,0,1,5,5,0],[4,2,0,6,6,0],[4,2,0,6,6,0],[9,0,1,9,9,0],[6,2,0,8,8,0],[9,0,0,9,9,0],[6,4,0,10,10,0],[7,0,1,7,7,0]],"PR015":[[10,0,1,10,10,0],[5,5,0,10,10,0],[10,0,0,10,10,0],[11,0,1,11,11,0],[8,0,1,8,8,0],[7,4,0,11,11,0],[11,0,1,11,11,0],[8,4,0,12,12,0],[11,1,0,12,12,0],[9,0,1,9,9,0],[12,0,1,12,12,0],[11,0,1,11,11,0],[10,0,0,10,10,0],[11,0,1,11,11,0],[11,3,0,14,14,0],[7,4,0,11,11,0],[9,0,0,9,9,0],[12,0,1,12,12,0],[11,0,1,11,11,0],[12,0,1,12,12,0],[15,1,0,16,16,0],[10,0,0,10,10,0],[5,7,0,12,12,0],[11,0,1,11,11,0],[12,0,1,12,12,0],[13,1,0,14,14,0],[10,3,0,13,13,0],[9,1,0,10,10,0],[13,1,0,14,14,0],[11,1,0,12,12,0]]},"S005":{"PR003":[[34,0,1,34,34,0],[34,0,1,35,34,0],[41,0,1,41,41,0],[34,5,0,39,39,0],[26,0,1,26,26,0],[37,0,1,37,37,0],[39,0,1,39,39,0],[43,0,1,43,43,0],[24,20,0,44,44,0],[31,0,1,31,31,0],[36,0,1,37,36,0],[43,4,0,48,47,0],[42,0,0,43,42,0],[31,15,0,47,46,0],[34,10,0,45,44,0],[31,6,0,37,37,0],[33,2,0,35,35,0],[27,20,0,47,47,0],[39,5,0,44,44,0],[40,0,1,40,40,0],[39,0,1,39,39,0],[26,13,0,39,39,0],[32,6,0,39,38,0],[28,5,0,33,33,0],[38,11,0,49,49,0],[31,9,0,40,40,0],[24,14,0,38,38,0],[32,0,1,32,32,0],[37,0,1,37,37,0],[39,10,0,50,49,0]],"PR004":[[21,24,0,45,45,0],[26,14,0,41,40,0],[17,22,0,40,39,0],[31,5,0,37,36,0],[17,22,0,40,39,0],[33,6,0,40,39,0],[16,23,0,40,39,0],[20,22,0,43,42,0],[20,18,0,39,38,0],[22,8,0,30,30,0],[20,13,0,33,33,0],[22,12,0,35,34,0],[19,19,0,38,38,0],[23,11,0,35,34,0],[32,5,0,37,37,0],[19,13,0,32,32,0],[18,17,0,35,35,0],[32,9,0,42,41,0],[31,0,1,31,31,0],[30,13,0,44,43,0],[30,6,0,37,36,0],[32,15,0,47,47,0],[23,17,0,40,40,0],[15,26,0,42,41,0],[30,6,0,36,36,0],[18,27,0,45,45,0],[27,14,0,42,41,0],[21,20,0,42,41,0],[25,12,0,37,37,0],[24,5,0,29,29,0]],"PR005":[[21,0,1,21,21,0],[19,3,0,22,22,0],[19,3,0,22,22,0],[19,0,1,19,19,0],[19,2,0,21,21,0],[23,1,0,24,24,0],[20,0,1,20,20,0],[17,8,0,25,25,0],[22,0,1,22,22,0],[18,0,1,18,18,0],[20,3,0,23,23,0],[17,3,0,20,20,0],[18,0,1,18,18,0],[19,10,0,29,29,0],[20,6,0,26,26,0],[18,0,1,18,18,0],[18,0,1,18,18,0],[19,0,1,19,19,0],[19,0,1,19,19,0],[19,7,0,27,26,0],[15,2,0,17,17,0],[19,0,1,19,19,0],[21,0,1,21,21,0],[16,0,1,16,16,0],[19,0,1,19,19,0],[22,0,0,22,22,0],[18,0,1,18,18,0],[19,0,1,19,19,0],[19,4,0,23,23,0],[23,1,0,24,24,0]],"PR006":[[12,6,0,18,18,0],[10,8,0,18,18,0],[17,0,1,17,17,0],[15,0,1,15,15,0],[14,0,1,14,14,0],[14,3,0,17,17,0],[12,5,0,17,17,0],[13,3,0,16,16,0],[16,0,1,16,16,0],[15,0,1,15,15,0],[17,0,1,17,17,0],[16,1,0,17,17,0],[10,7,0,17,17,0],[18,2,0,20,20,0],[14,4,0,18,18,0],[15,0,0,15,15,0],[12,2,0,14,14,0],[15,0,1,15,15,0],[16,0,1,16,16,0],[18,0,0,18,18,0],[15,2,0,17,17,0],[16,1,0,17,17,0],[18,0,0,18,18,0],[15,0,1,15,15,0],[13,4,0,17,17,0],[17,0,1,17,17,0],[18,7,0,26,25,0],[15,1,0,16,16,0],[18,0,1,18,18,0],[17,0,1,17,17,0]],"PR007":[[12,13,0,25,25,0],[18,0,1,19,18,0],[16,0,1,16,16,0],[18,0,1,18,18,0],[16,4,0,20,20,0],[14,0,0,14,14,0],[21,0,1,21,21,0],[14,10,0,24,24,0],[19,0,1,19,19,0],[15,4,0,19,19,0],[23,0,0,23,23,0],[18,0,0,18,18,0],[17,0,1,17,17,0],[13,3,0,16,16,0],[20,0,1,20,20,0],[15,5,0,20,20,0],[15,3,0,18,18,0],[20,0,1,20,20,0],[18,1,0,19,19,0],[19,0,1,19,19,0],[18,5,0,23,23,0],[18,0,1,18,18,0],[17,0,1,17,17,0],[19,0,1,20,19,0],[17,2,0,19,19,0],[15,4,0,19,19,0],[20,0,1,20,20,0],[17,0,1,17,17,0],[15,7,0,23,22,0],[16,0,1,16,16,0]],"PR008":[[22,0,0,22,22,0],[23,0,1,23,23,0],[19,5,0,24,24,0],[21,1,0,22,22,0],[13,16,0,29,29,0],[21,0,1,21,21,0],[23,0,1,23,23,0],[18,7,0,25,25,0],[22,0,1,22,22,0],[16,7,0,23,23,0],[19,1,0,20,20,0],[20,2,0,22,22,0],[18,6,0,25,24,0],[24,0,0,24,24,0],[23,0,1,23,23,0],[12,5,0,17,17,0],[13,10,0,23,23,0],[20,0,1,20,20,0],[20,0,1,20,20,0],[19,0,1,19,19,0],[15,8,0,23,23,0],[15,11,0,26,26,0],[14,4,0,18,18,0],[21,0,1,21,21,0],[23,0,1,23,23,0],[23,0,0,23,23,0],[21,0,1,21,21,0],[19,3,0,22,22,0],[23,0,0,23,23,0],[18,2,0,20,20,0]],"PR009":[[15,0,1,15,15,0],[12,6,0,18,18,0],[15,0,1,15,15,0],[11,3,0,14,14,0],[15,0,1,15,15,0],[13,3,0,16,16,0],[18,0,1,18,18,0],[20,0,1,20,20,0],[13,0,1,13,13,0],[9,6,0,15,15,0],[13,3,0,16,16,0],[16,0,1,16,16,0],[11,5,0,16,16,0],[17,2,0,19,19,0],[17,0,0,17,17,0],[12,1,0,13,13,0],[12,0,1,12,12,0],[15,3,0,18,18,0],[15,2,0,17,17,0],[10,3,0,13,13,0],[11,6,0,17,17,0],[14,1,0,15,15,0],[6,6,0,12,12,0],[8,4,0,12,12,0],[17,0,1,17,17,0],[8,7,0,15,15,0],[13,2,0,15,15,0],[14,0,1,14,14,0],[18,0,1,18,18,0],[15,0,1,15,15,0]],"PR010":[[26,0,1,27,26,0],[13,10,0,23,23,0],[19,0,1,19,19,0],[22,4,0,27,26,0],[13,4,0,17,17,0],[19,0,1,19,19,0],[23,0,1,23,23,0],[23,2,0,26,25,0],[20,6,0,26,26,0],[18,1,0,19,19,0],[19,2,0,21,21,0],[20,4,0,24,24,0],[17,4,0,21,21,0],[23,0,1,23,23,0],[14,11,0,25,25,0],[11,10,0,21,21,0],[17,0,1,17,17,0],[19,3,0,22,22,0],[22,0,0,22,22,0],[20,0,1,20,20,0],[20,0,1,20,20,0],[23,0,0,23,23,0],[18,0,1,18,18,0],[15,3,0,18,18,0],[22,0,1,22,22,0],[24,0,1,24,24,0],[15,11,0,26,26,0],[19,0,1,19,19,0],[25,0,1,25,25,0],[21,0,1,21,21,0]],"PR012":[[14,4,0,18,18,0],[13,0,1,13,13,0],[15,1,0,16,16,0],[13,1,0,14,14,0],[10,4,0,14,14,0],[12,0,1,12,12,0],[9,5,0,14,14,0],[15,0,1,15,15,0],[12,0,1,12,12,0],[14,0,1,14,14,0],[15,0,1,15,15,0],[12,6,0,18,18,0],[14,0,1,14,14,0],[14,0,0,14,14,0],[16,0,1,16,16,0],[15,0,1,15,15,0],[10,4,0,14,14,0],[17,0,1,17,17,0],[14,0,1,14,14,0],[14,0,1,14,14,0],[15,0,1,15,15,0],[14,1,0,15,15,0],[9,3,0,12,12,0],[12,3,0,15,15,0],[15,0,1,15,15,0],[16,0,1,16,16,0],[13,0,1,13,13,0],[10,3,0,13,13,0],[15,4,0,19,19,0],[15,0,0,15,15,0]],"PR014":[[5,3,0,8,8,0],[7,0,1,7,7,0],[8,0,0,8,8,0],[6,1,0,7,7,0],[9,0,1,9,9,0],[7,2,0,9,9,0],[6,2,0,8,8,0],[8,0,0,8,8,0],[4,4,0,8,8,0],[7,0,0,7,7,0],[6,2,0,8,8,0],[7,0,1,7,7,0],[5,1,0,6,6,0],[9,0,1,9,9,0],[5,0,1,5,5,0],[4,3,0,7,7,0],[3,5,0,8,8,0],[8,0,1,8,8,0],[8,0,1,8,8,0],[8,1,0,9,9,0],[4,3,0,7,7,0],[4,4,0,8,8,0],[6,0,1,6,6,0],[6,0,1,6,6,0],[8,0,1,8,8,0],[5,3,0,8,8,0],[7,0,1,7,7,0],[8,0,1,8,8,0],[9,0,1,9,9,0],[5,2,0,7,7,0]],"PR015":[[10,2,0,12,12,0],[10,0,1,10,10,0],[10,3,0,13,13,0],[8,3,0,11,11,0],[13,0,1,13,13,0],[7,4,0,11,11,0],[12,0,1,12,12,0],[11,1,0,12,12,0],[11,1,0,12,12,0],[9,0,1,9,9,0],[9,4,0,13,13,0],[10,0,1,10,10,0],[9,1,0,10,10,0],[9,2,0,11,11,0],[8,3,0,11,11,0],[8,4,0,12,12,0],[7,4,0,11,11,0],[10,0,1,10,10,0],[12,0,1,12,12,0],[11,0,1,11,11,0],[10,1,0,11,11,0],[10,2,0,12,12,0],[8,0,0,8,8,0],[11,0,1,11,11,0],[11,0,1,11,11,0],[7,4,0,11,11,0],[7,3,0,10,10,0],[11,0,1,11,11,0],[7,5,0,12,12,0],[9,0,1,9,9,0]]},"S006":{"PR003":[[32,0,1,32,32,0],[22,7,0,29,29,0],[23,6,0,29,29,0],[23,4,0,27,27,0],[26,6,0,32,32,0],[31,0,1,31,31,0],[30,0,1,30,30,0],[32,0,1,32,32,0],[25,0,1,25,25,0],[23,7,0,30,30,0],[28,0,1,28,28,0],[28,0,1,28,28,0],[26,0,1,26,26,0],[32,3,0,35,35,0],[27,0,1,27,27,0],[23,4,0,27,27,0],[20,9,0,29,29,0],[22,0,1,22,22,0],[30,0,1,30,30,0],[29,0,1,29,29,0],[16,10,0,26,26,0],[12,20,0,32,32,0],[25,4,0,29,29,0],[30,2,0,32,32,0],[32,1,0,33,33,0],[27,0,1,27,27,0],[29,2,0,31,31,0],[31,1,0,32,32,0],[22,6,0,28,28,0],[32,3,0,35,35,0]],"PR004":[[25,6,0,31,31,0],[27,0,1,27,27,0],[26,0,0,26,26,0],[23,0,1,23,23,0],[29,0,0,29,29,0],[30,0,1,30,30,0],[23,10,0,33,33,0],[27,1,0,28,28,0],[30,0,1,30,30,0],[21,2,0,23,23,0],[24,0,1,24,24,0],[27,1,0,28,28,0],[23,1,0,24,24,0],[25,7,0,33,32,0],[18,7,0,25,25,0],[21,1,0,22,22,0],[19,5,0,24,24,0],[24,0,1,24,24,0],[32,0,1,32,32,0],[30,0,1,30,30,0],[21,5,0,26,26,0],[22,4,0,26,26,0],[16,9,0,25,25,0],[18,7,0,25,25,0],[27,1,0,28,28,0],[25,2,0,27,27,0],[13,8,0,21,21,0],[17,10,0,27,27,0],[22,7,0,29,29,0],[16,10,0,26,26,0]],"PR005":[[27,0,1,27,27,0],[20,0,1,20,20,0],[14,8,0,22,22,0],[13,14,0,27,27,0],[15,7,0,22,22,0],[20,0,1,20,20,0],[23,0,1,23,23,0],[21,6,0,27,27,0],[23,0,0,23,23,0],[20,0,1,20,20,0],[19,7,0,26,26,0],[19,3,0,22,22,0],[23,0,1,23,23,0],[13,18,0,31,31,0],[20,4,0,24,24,0],[17,0,1,17,17,0],[21,0,1,21,21,0],[14,8,0,22,22,0],[13,14,0,27,27,0],[23,0,1,23,23,0],[18,5,0,24,23,0],[24,0,0,24,24,0],[14,4,0,18,18,0],[22,1,0,23,23,0],[20,1,0,21,21,0],[19,3,0,22,22,0],[24,3,0,27,27,0],[20,6,0,26,26,0],[20,7,0,27,27,0],[24,0,1,24,24,0]],"PR006":[[12,1,0,13,13,0],[10,0,1,10,10,0],[8,4,0,12,12,0],[5,8,0,13,13,0],[13,4,0,17,17,0],[6,3,0,9,9,0],[4,12,0,16,16,0],[13,0,1,13,13,0],[10,0,1,10,10,0],[8,5,0,13,13,0],[13,0,1,13,13,0],[7,5,0,12,12,0],[12,0,1,12,12,0],[8,5,0,13,13,0],[13,1,0,14,14,0],[9,3,0,12,12,0],[11,0,1,11,11,0],[11,2,0,13,13,0],[11,3,0,14,14,0],[14,0,1,14,14,0],[6,3,0,9,9,0],[10,2,0,12,12,0],[7,3,0,10,10,0],[9,0,0,9,9,0],[9,3,0,12,12,0],[11,0,1,12,11,0],[12,0,1,12,12,0],[12,2,0,14,14,0],[8,4,0,12,12,0],[7,5,0,12,12,0]],"PR007":[[17,0,1,17,17,0],[14,0,1,14,14,0],[17,0,1,17,17,0],[11,3,0,14,14,0],[14,0,1,14,14,0],[13,5,0,18,18,0],[13,4,0,18,17,0],[16,2,0,18,18,0],[8,10,0,18,18,0],[13,0,1,13,13,0],[10,6,0,16,16,0],[12,8,0,20,20,0],[10,7,0,17,17,0],[16,0,0,16,16,0],[17,0,0,17,17,0],[14,0,1,14,14,0],[10,1,0,11,11,0],[15,0,1,15,15,0],[14,0,1,14,14,0],[14,0,1,14,14,0],[11,5,0,16,16,0],[14,2,0,16,16,0],[12,0,1,12,12,0],[9,6,0,15,15,0],[12,1,0,13,13,0],[14,3,0,17,17,0],[17,0,0,17,17,0],[13,2,0,15,15,0],[14,3,0,17,17,0],[10,4,0,14,14,0]],"PR008":[[23,0,0,23,23,0],[24,3,0,27,27,0],[21,3,0,24,24,0],[16,6,0,22,22,0],[22,2,0,24,24,0],[19,3,0,22,22,0],[16,13,0,29,29,0],[18,5,0,23,23,0],[24,0,1,24,24,0],[15,3,0,18,18,0],[16,6,0,22,22,0],[23,0,1,23,23,0],[20,0,1,20,20,0],[22,8,0,30,30,0],[15,2,0,17,17,0],[17,0,0,17,17,0],[15,4,0,19,19,0],[21,2,0,23,23,0],[20,0,1,20,20,0],[13,4,0,17,17,0],[22,0,1,22,22,0],[10,13,0,23,23,0],[12,10,0,22,22,0],[17,3,0,20,20,0],[21,0,1,21,21,0],[20,0,1,20,20,0],[22,0,0,22,22,0],[16,7,0,23,23,0],[18,2,0,20,20,0],[23,0,1,23,23,0]],"PR009":[[13,0,0,13,13,0],[11,0,1,11,11,0],[12,4,0,16,16,0],[10,3,0,13,13,0],[14,0,1,14,14,0],[8,9,0,17,17,0],[7,6,0,13,13,0],[14,1,0,15,15,0],[10,1,0,11,11,0],[10,0,1,10,10,0],[12,0,1,12,12,0],[13,0,1,13,13,0],[12,0,1,12,12,0],[13,2,0,15,15,0],[17,0,1,17,17,0],[6,6,0,12,12,0],[10,0,1,10,10,0],[5,7,0,12,12,0],[8,5,0,13,13,0],[8,4,0,12,12,0],[10,3,0,13,13,0],[10,0,1,10,10,0],[9,4,0,13,13,0],[11,0,0,11,11,0],[12,2,0,14,14,0],[12,0,1,12,12,0],[10,2,0,12,12,0],[14,3,0,17,17,0],[8,7,0,15,15,0],[9,2,0,11,11,0]],"PR010":[[14,2,0,16,16,0],[19,0,1,19,19,0],[13,3,0,16,16,0],[17,0,1,17,17,0],[16,0,1,16,16,0],[11,4,0,15,15,0],[15,4,0,19,19,0],[19,0,1,19,19,0],[5,12,0,17,17,0],[12,5,0,17,17,0],[15,1,0,16,16,0],[14,5,0,19,19,0],[10,4,0,14,14,0],[9,9,0,18,18,0],[17,3,0,20,20,0],[14,3,0,17,17,0],[6,10,0,16,16,0],[17,1,0,18,18,0],[12,6,0,18,18,0],[18,0,1,18,18,0],[9,10,0,19,19,0],[18,0,1,18,18,0],[14,0,1,14,14,0],[11,3,0,14,14,0],[11,10,0,21,21,0],[11,7,0,18,18,0],[17,3,0,20,20,0],[17,2,0,19,19,0],[18,5,0,24,23,0],[15,0,0,15,15,0]],"PR012":[[13,3,0,16,16,0],[12,0,1,12,12,0],[7,7,0,14,14,0],[12,2,0,14,14,0],[13,0,1,13,13,0],[10,3,0,13,13,0],[13,3,0,16,16,0],[13,0,1,13,13,0],[7,7,0,14,14,0],[10,0,1,10,10,0],[12,1,0,13,13,0],[11,0,1,11,11,0],[11,0,0,11,11,0],[9,5,0,14,14,0],[9,6,0,15,15,0],[9,4,0,13,13,0],[10,3,0,13,13,0],[13,0,1,13,13,0],[10,1,0,11,11,0],[12,0,0,12,12,0],[10,4,0,14,14,0],[12,1,0,13,13,0],[12,3,0,15,15,0],[13,0,1,13,13,0],[11,0,1,11,11,0],[8,6,0,14,14,0],[13,1,0,14,14,0],[9,5,0,14,14,0],[10,4,0,14,14,0],[6,8,0,14,14,0]],"PR014":[[4,2,0,6,6,0],[7,1,0,8,8,0],[6,0,0,6,6,0],[7,0,0,7,7,0],[4,1,0,5,5,0],[6,0,0,6,6,0],[10,1,0,11,11,0],[8,0,1,8,8,0],[6,2,0,8,8,0],[4,5,0,9,9,0],[6,3,0,9,9,0],[8,0,1,8,8,0],[5,1,0,6,6,0],[9,0,1,9,9,0],[7,3,0,10,10,0],[2,4,0,6,6,0],[0,6,0,6,6,0],[6,0,0,6,6,0],[5,2,0,7,7,0],[7,0,1,7,7,0],[9,0,1,9,9,0],[2,4,0,6,6,0],[6,0,1,6,6,0],[4,2,0,6,6,0],[8,0,0,8,8,0],[8,0,0,8,8,0],[5,2,0,7,7,0],[6,0,1,6,6,0],[9,0,0,9,9,0],[5,3,0,8,8,0]],"PR015":[[12,2,0,14,14,0],[6,9,0,15,15,0],[9,5,0,14,14,0],[7,8,0,15,15,0],[10,3,0,13,13,0],[9,2,0,11,11,0],[11,0,1,11,11,0],[9,4,0,13,13,0],[11,0,1,11,11,0],[8,4,0,12,12,0],[8,2,0,10,10,0],[12,0,1,12,12,0],[6,4,0,10,10,0],[8,4,0,12,12,0],[11,0,0,11,11,0],[9,0,1,9,9,0],[10,2,0,12,12,0],[8,5,0,13,13,0],[11,0,1,11,11,0],[10,3,0,13,13,0],[13,0,1,13,13,0],[12,1,0,13,13,0],[3,7,0,10,10,0],[10,0,1,10,10,0],[12,0,1,12,12,0],[7,6,0,13,13,0],[7,6,0,13,13,0],[11,0,1,11,11,0],[12,1,0,13,13,0],[9,5,0,14,14,0]]},"S007":{"PR003":[[28,0,1,28,28,0],[40,13,0,54,53,0],[51,2,0,54,53,0],[48,1,0,49,49,0],[49,5,0,55,54,0],[46,0,1,47,46,0],[29,3,0,32,32,0],[27,0,1,27,27,0],[49,0,1,50,49,0],[33,0,1,33,33,0],[48,8,0,57,56,0],[32,11,0,43,43,0],[42,10,0,53,52,0],[23,1,0,24,24,0],[25,0,1,25,25,0],[39,0,1,39,39,0],[43,0,1,44,43,0],[45,9,0,55,54,0],[49,0,1,49,49,0],[35,0,1,35,35,0],[19,11,0,30,30,0],[27,0,1,27,27,0],[38,0,1,39,38,0],[48,0,1,49,48,0],[46,4,0,51,50,0],[44,0,0,44,44,0],[49,0,1,50,49,0],[26,0,1,26,26,0],[22,3,0,25,25,0],[44,0,0,45,44,0]],"PR004":[[14,2,0,16,16,0],[34,4,0,38,38,0],[28,1,0,29,29,0],[26,5,0,31,31,0],[25,0,1,25,25,0],[21,14,0,35,35,0],[16,0,1,16,16,0],[14,8,0,22,22,0],[30,0,1,30,30,0],[25,0,1,25,25,0],[32,0,1,32,32,0],[29,0,1,29,29,0],[30,0,1,30,30,0],[19,0,1,19,19,0],[17,1,0,18,18,0],[29,0,1,29,29,0],[21,7,0,28,28,0],[34,2,0,36,36,0],[33,0,1,33,33,0],[28,1,0,29,29,0],[18,4,0,22,22,0],[17,0,1,17,17,0],[27,0,1,27,27,0],[23,5,0,28,28,0],[31,7,0,38,38,0],[22,10,0,32,32,0],[37,0,1,38,37,0],[12,9,0,21,21,0],[22,0,0,22,22,0],[35,0,1,35,35,0]],"PR005":[[14,3,0,17,17,0],[28,0,1,28,28,0],[26,0,1,26,26,0],[25,2,0,27,27,0],[21,3,0,24,24,0],[23,0,1,23,23,0],[15,1,0,16,16,0],[16,0,0,16,16,0],[31,0,1,32,31,0],[24,0,1,24,24,0],[24,3,0,27,27,0],[27,0,1,27,27,0],[16,7,0,23,23,0],[14,0,1,14,14,0],[13,0,1,13,13,0],[20,1,0,21,21,0],[18,0,1,18,18,0],[17,12,0,29,29,0],[17,6,0,23,23,0],[26,0,0,26,26,0],[11,6,0,17,17,0],[7,7,0,14,14,0],[17,8,0,25,25,0],[23,0,1,23,23,0],[18,0,1,19,18,0],[29,0,1,29,29,0],[19,7,0,26,26,0],[12,0,1,12,12,0],[14,0,1,14,14,0],[24,6,0,30,30,0]],"PR006":[[11,0,1,11,11,0],[15,2,0,17,17,0],[16,6,0,23,22,0],[17,1,0,18,18,0],[10,7,0,17,17,0],[14,6,0,21,20,0],[10,1,0,11,11,0],[11,1,0,12,12,0],[20,0,1,21,20,0],[16,3,0,19,19,0],[12,6,0,19,18,0],[19,0,1,19,19,0],[17,0,1,17,17,0],[8,3,0,11,11,0],[9,0,1,9,9,0],[17,0,1,17,17,0],[11,6,0,17,17,0],[9,11,0,20,20,0],[20,0,0,21,20,0],[19,0,1,19,19,0],[7,3,0,10,10,0],[10,0,1,10,10,0],[16,0,1,16,16,0],[11,4,0,15,15,0],[18,0,1,18,18,0],[14,6,0,20,20,0],[16,0,1,16,16,0],[8,3,0,11,11,0],[5,7,0,12,12,0],[19,0,1,19,19,0]],"PR007":[[14,0,1,14,14,0],[19,5,0,24,24,0],[20,2,0,23,22,0],[22,2,0,24,24,0],[25,0,1,25,25,0],[31,0,0,31,31,0],[12,7,0,19,19,0],[15,0,1,15,15,0],[26,2,0,28,28,0],[21,0,1,21,21,0],[12,8,0,20,20,0],[20,8,0,29,28,0],[21,3,0,24,24,0],[14,0,1,14,14,0],[17,0,1,17,17,0],[18,6,0,24,24,0],[20,0,1,20,20,0],[22,0,1,22,22,0],[20,1,0,21,21,0],[21,2,0,23,23,0],[12,2,0,14,14,0],[12,0,1,12,12,0],[13,7,0,20,20,0],[19,0,1,20,19,0],[24,0,0,24,24,0],[16,8,0,24,24,0],[20,7,0,27,27,0],[12,5,0,17,17,0],[12,6,0,18,18,0],[17,4,0,21,21,0]],"PR008":[[19,0,1,19,19,0],[30,0,1,31,30,0],[29,0,1,30,29,0],[32,0,0,32,32,0],[27,5,0,33,32,0],[27,0,1,27,27,0],[18,2,0,20,20,0],[19,4,0,23,23,0],[34,0,1,34,34,0],[29,2,0,32,31,0],[22,4,0,26,26,0],[21,9,0,31,30,0],[24,0,1,24,24,0],[19,1,0,20,20,0],[19,0,1,19,19,0],[25,0,1,25,25,0],[26,5,0,32,31,0],[30,0,1,31,30,0],[27,0,1,27,27,0],[26,0,1,26,26,0],[17,2,0,19,19,0],[13,5,0,18,18,0],[27,0,1,27,27,0],[26,5,0,31,31,0],[25,10,0,36,35,0],[28,0,1,28,28,0],[28,0,1,29,28,0],[17,0,1,17,17,0],[13,8,0,21,21,0],[18,8,0,26,26,0]],"PR009":[[7,7,0,14,14,0],[9,13,0,22,22,0],[19,0,0,20,19,0],[18,0,1,18,18,0],[17,3,0,21,20,0],[14,6,0,20,20,0],[12,2,0,14,14,0],[9,1,0,10,10,0],[23,0,0,23,23,0],[13,3,0,16,16,0],[13,7,0,20,20,0],[17,2,0,19,19,0],[17,0,1,17,17,0],[12,0,0,12,12,0],[9,0,1,9,9,0],[21,3,0,24,24,0],[6,11,0,17,17,0],[18,2,0,20,20,0],[14,4,0,18,18,0],[20,0,1,21,20,0],[9,0,1,9,9,0],[9,2,0,11,11,0],[10,6,0,16,16,0],[16,0,1,16,16,0],[18,0,1,18,18,0],[13,5,0,18,18,0],[17,0,1,17,17,0],[11,4,0,15,15,0],[12,0,0,13,12,0],[18,2,0,20,20,0]],"PR010":[[16,4,0,20,20,0],[26,0,1,27,26,0],[21,3,0,24,24,0],[26,0,1,26,26,0],[20,0,1,20,20,0],[24,0,1,25,24,0],[13,0,1,13,13,0],[11,6,0,17,17,0],[25,0,1,25,25,0],[23,0,1,23,23,0],[28,0,1,29,28,0],[24,0,1,24,24,0],[23,0,1,23,23,0],[15,0,1,15,15,0],[13,4,0,17,17,0],[17,6,0,24,23,0],[13,8,0,21,21,0],[19,0,1,19,19,0],[23,3,0,26,26,0],[25,0,1,25,25,0],[15,0,1,15,15,0],[7,6,0,13,13,0],[19,0,1,19,19,0],[16,0,1,16,16,0],[22,0,1,23,22,0],[23,0,1,23,23,0],[14,5,0,19,19,0],[14,0,1,14,14,0],[15,1,0,16,16,0],[25,0,1,26,25,0]],"PR012":[[9,2,0,11,11,0],[20,0,1,20,20,0],[16,2,0,18,18,0],[15,1,0,16,16,0],[17,3,0,21,20,0],[10,10,0,21,20,0],[9,1,0,10,10,0],[6,5,0,11,11,0],[12,9,0,22,21,0],[13,0,1,13,13,0],[15,0,1,15,15,0],[18,0,1,18,18,0],[14,2,0,16,16,0],[9,2,0,11,11,0],[8,3,0,11,11,0],[15,0,1,15,15,0],[17,0,1,17,17,0],[12,6,0,18,18,0],[11,4,0,15,15,0],[15,4,0,19,19,0],[6,5,0,11,11,0],[9,0,1,9,9,0],[5,9,0,14,14,0],[12,2,0,14,14,0],[15,1,0,16,16,0],[12,3,0,15,15,0],[18,0,1,18,18,0],[7,2,0,9,9,0],[9,0,1,9,9,0],[16,0,0,16,16,0]],"PR014":[[7,1,0,8,8,0],[12,0,1,13,12,0],[9,0,1,9,9,0],[11,0,1,12,11,0],[10,0,1,10,10,0],[10,0,1,10,10,0],[4,3,0,7,7,0],[4,3,0,7,7,0],[12,1,0,13,13,0],[11,0,0,11,11,0],[13,0,1,13,13,0],[8,2,0,10,10,0],[11,0,0,11,11,0],[7,0,1,7,7,0],[6,0,1,6,6,0],[4,5,0,9,9,0],[11,1,0,12,12,0],[12,0,0,12,12,0],[8,4,0,12,12,0],[9,0,1,9,9,0],[6,0,1,6,6,0],[7,1,0,8,8,0],[8,1,0,9,9,0],[11,1,0,12,12,0],[11,0,0,11,11,0],[11,0,1,12,11,0],[6,4,0,10,10,0],[4,3,0,7,7,0],[6,0,0,6,6,0],[9,0,1,9,9,0]],"PR015":[[6,1,0,7,7,0],[13,0,0,13,13,0],[17,0,1,17,17,0],[14,0,1,14,14,0],[15,0,1,16,15,0],[12,0,1,12,12,0],[7,0,0,7,7,0],[10,0,1,10,10,0],[14,5,0,19,19,0],[12,2,0,14,14,0],[12,2,0,14,14,0],[15,0,1,16,15,0],[14,0,1,15,14,0],[4,7,0,11,11,0],[4,6,0,10,10,0],[12,1,0,14,13,0],[13,0,1,13,13,0],[11,8,0,19,19,0],[13,0,1,13,13,0],[10,5,0,15,15,0],[8,0,0,8,8,0],[10,0,1,10,10,0],[4,10,0,15,14,0],[10,0,0,10,10,0],[12,0,1,12,12,0],[13,0,1,13,13,0],[13,0,1,13,13,0],[7,1,0,8,8,0],[9,0,1,9,9,0],[14,0,1,14,14,0]]},"S008":{"PR003":[[7,14,0,21,21,0],[34,0,1,35,34,0],[35,0,1,35,35,0],[26,13,0,39,39,0],[39,0,1,39,39,0],[22,8,0,30,30,0],[23,0,1,23,23,0],[19,0,1,19,19,0],[31,0,1,31,31,0],[22,15,0,37,37,0],[28,0,1,28,28,0],[32,9,0,41,41,0],[21,5,0,26,26,0],[22,0,1,22,22,0],[22,0,1,22,22,0],[31,0,1,31,31,0],[30,9,0,39,39,0],[28,8,0,36,36,0],[31,0,1,31,31,0],[30,0,1,30,30,0],[13,7,0,20,20,0],[19,0,1,19,19,0],[22,7,0,29,29,0],[33,3,0,36,36,0],[30,0,1,30,30,0],[34,11,0,46,45,0],[35,0,1,35,35,0],[18,0,1,18,18,0],[24,2,0,26,26,0],[29,0,1,29,29,0]],"PR004":[[18,0,1,18,18,0],[28,0,1,28,28,0],[25,1,0,26,26,0],[24,0,1,24,24,0],[18,10,0,28,28,0],[17,2,0,19,19,0],[13,2,0,15,15,0],[16,2,0,18,18,0],[27,0,1,27,27,0],[19,5,0,24,24,0],[20,0,1,20,20,0],[19,11,0,30,30,0],[22,0,1,22,22,0],[13,0,0,13,13,0],[8,10,0,18,18,0],[19,0,1,19,19,0],[23,0,1,23,23,0],[24,0,1,24,24,0],[28,1,0,29,29,0],[25,0,1,25,25,0],[12,0,0,12,12,0],[13,0,1,13,13,0],[28,1,0,29,29,0],[27,3,0,30,30,0],[25,0,1,25,25,0],[20,8,0,28,28,0],[25,0,1,25,25,0],[14,2,0,16,16,0],[6,10,0,16,16,0],[18,13,0,31,31,0]],"PR005":[[12,0,1,12,12,0],[21,6,0,27,27,0],[21,0,1,21,21,0],[21,0,1,21,21,0],[24,3,0,27,27,0],[15,10,0,25,25,0],[12,0,1,12,12,0],[16,0,1,16,16,0],[16,10,0,26,26,0],[14,7,0,21,21,0],[20,0,1,20,20,0],[24,0,0,24,24,0],[16,4,0,20,20,0],[10,0,1,10,10,0],[12,1,0,13,13,0],[15,0,1,15,15,0],[18,0,1,18,18,0],[21,0,1,21,21,0],[18,4,0,22,22,0],[16,3,0,19,19,0],[10,0,1,10,10,0],[11,3,0,14,14,0],[19,0,1,19,19,0],[21,0,1,21,21,0],[13,9,0,22,22,0],[15,0,1,15,15,0],[30,0,1,30,30,0],[10,0,1,10,10,0],[14,0,1,14,14,0],[22,0,1,22,22,0]],"PR006":[[8,0,1,8,8,0],[13,0,1,13,13,0],[12,0,1,12,12,0],[15,0,1,15,15,0],[12,0,0,12,12,0],[7,7,0,14,14,0],[6,1,0,7,7,0],[8,0,1,8,8,0],[7,5,0,12,12,0],[12,2,0,14,14,0],[9,6,0,15,15,0],[8,5,0,13,13,0],[5,6,0,11,11,0],[7,0,1,7,7,0],[7,1,0,8,8,0],[10,0,0,10,10,0],[9,3,0,12,12,0],[12,0,1,12,12,0],[13,0,1,13,13,0],[13,0,1,13,13,0],[9,0,1,9,9,0],[7,0,0,7,7,0],[10,2,0,12,12,0],[11,0,1,11,11,0],[12,0,1,12,12,0],[14,0,1,14,14,0],[13,0,1,13,13,0],[8,0,1,8,8,0],[6,2,0,8,8,0],[13,0,1,13,13,0]],"PR007":[[12,0,1,12,12,0],[9,5,0,14,14,0],[12,9,0,21,21,0],[15,3,0,18,18,0],[18,0,0,18,18,0],[20,0,1,20,20,0],[9,0,1,9,9,0],[11,0,1,11,11,0],[17,0,1,17,17,0],[14,1,0,15,15,0],[15,0,1,15,15,0],[14,3,0,17,17,0],[8,9,0,17,17,0],[12,0,0,12,12,0],[6,2,0,8,8,0],[16,0,1,16,16,0],[13,0,1,13,13,0],[15,0,1,15,15,0],[6,11,0,17,17,0],[10,5,0,15,15,0],[5,4,0,9,9,0],[6,3,0,9,9,0],[9,6,0,15,15,0],[12,4,0,16,16,0],[13,2,0,15,15,0],[16,0,1,16,16,0],[14,0,1,14,14,0],[8,0,1,8,8,0],[10,0,1,10,10,0],[14,0,1,14,14,0]],"PR008":[[12,0,1,12,12,0],[18,0,1,18,18,0],[16,2,0,18,18,0],[21,0,1,21,21,0],[21,0,1,21,21,0],[21,1,0,22,22,0],[12,0,1,12,12,0],[15,0,0,15,15,0],[24,3,0,27,27,0],[21,0,1,21,21,0],[21,0,1,21,21,0],[20,1,0,21,21,0],[14,0,1,14,14,0],[10,2,0,12,12,0],[13,0,0,13,13,0],[21,0,1,21,21,0],[21,2,0,23,23,0],[14,10,0,24,24,0],[25,1,0,26,26,0],[19,5,0,24,24,0],[10,2,0,12,12,0],[12,0,1,12,12,0],[20,0,1,20,20,0],[17,0,0,17,17,0],[17,0,1,17,17,0],[19,0,1,19,19,0],[21,0,1,21,21,0],[8,3,0,11,11,0],[10,3,0,13,13,0],[13,7,0,20,20,0]],"PR009":[[14,0,0,14,14,0],[9,10,0,19,19,0],[18,0,0,18,18,0],[14,0,1,14,14,0],[14,3,0,17,17,0],[13,3,0,16,16,0],[10,0,1,10,10,0],[8,1,0,9,9,0],[17,0,1,17,17,0],[15,0,1,15,15,0],[13,1,0,14,14,0],[21,1,0,22,22,0],[15,0,1,15,15,0],[6,5,0,11,11,0],[8,3,0,11,11,0],[16,0,0,16,16,0],[13,0,1,13,13,0],[17,0,1,17,17,0],[11,5,0,16,16,0],[14,0,1,14,14,0],[10,0,1,10,10,0],[9,2,0,11,11,0],[18,0,1,18,18,0],[15,0,1,15,15,0],[17,0,0,17,17,0],[12,5,0,17,17,0],[14,7,0,22,21,0],[10,0,1,10,10,0],[9,1,0,10,10,0],[18,0,1,18,18,0]],"PR010":[[5,6,0,11,11,0],[20,0,1,20,20,0],[10,8,0,18,18,0],[18,0,1,18,18,0],[12,7,0,19,19,0],[15,5,0,20,20,0],[11,0,1,11,11,0],[9,4,0,13,13,0],[17,5,0,22,22,0],[14,0,1,14,14,0],[17,0,0,17,17,0],[17,0,1,17,17,0],[15,0,1,15,15,0],[9,4,0,13,13,0],[11,0,1,11,11,0],[11,9,0,20,20,0],[17,0,1,17,17,0],[18,3,0,21,21,0],[16,0,1,16,16,0],[16,0,1,16,16,0],[10,0,1,10,10,0],[9,0,1,9,9,0],[16,2,0,18,18,0],[15,2,0,17,17,0],[16,2,0,18,18,0],[17,0,1,17,17,0],[11,6,0,17,17,0],[12,0,1,12,12,0],[11,3,0,14,14,0],[16,0,1,16,16,0]],"PR012":[[9,0,1,9,9,0],[17,3,0,20,20,0],[14,5,0,19,19,0],[6,7,0,13,13,0],[14,0,1,14,14,0],[14,0,1,14,14,0],[6,2,0,8,8,0],[6,3,0,9,9,0],[9,6,0,15,15,0],[7,9,0,16,16,0],[16,0,1,16,16,0],[12,1,0,13,13,0],[11,2,0,13,13,0],[9,1,0,10,10,0],[6,4,0,10,10,0],[6,7,0,13,13,0],[10,5,0,15,15,0],[16,2,0,18,18,0],[11,5,0,16,16,0],[11,3,0,14,14,0],[3,3,0,6,6,0],[8,0,1,8,8,0],[12,0,1,12,12,0],[13,0,1,13,13,0],[14,0,0,14,14,0],[16,0,1,16,16,0],[14,0,1,14,14,0],[5,4,0,9,9,0],[9,0,1,9,9,0],[13,1,0,14,14,0]],"PR014":[[4,0,1,4,4,0],[7,0,1,7,7,0],[7,0,1,7,7,0],[6,1,0,7,7,0],[7,2,0,9,9,0],[6,2,0,8,8,0],[3,1,0,4,4,0],[4,1,0,5,5,0],[8,0,1,8,8,0],[5,0,0,5,5,0],[4,3,0,7,7,0],[8,0,1,8,8,0],[8,0,0,8,8,0],[1,4,0,5,5,0],[3,1,0,4,4,0],[7,0,1,7,7,0],[7,0,1,7,7,0],[9,0,1,9,9,0],[7,0,1,7,7,0],[7,0,1,7,7,0],[4,1,0,5,5,0],[3,0,1,3,3,0],[4,2,0,6,6,0],[5,1,0,6,6,0],[7,0,1,7,7,0],[6,0,0,6,6,0],[3,3,0,6,6,0],[4,0,1,4,4,0],[3,1,0,4,4,0],[2,6,0,8,8,0]],"PR015":[[8,2,0,10,10,0],[12,0,1,12,12,0],[14,3,0,18,17,0],[12,0,1,12,12,0],[14,0,1,14,14,0],[10,2,0,12,12,0],[7,1,0,8,8,0],[7,1,0,8,8,0],[11,3,0,14,14,0],[7,3,0,10,10,0],[10,0,1,10,10,0],[12,0,1,12,12,0],[9,0,1,9,9,0],[8,0,1,8,8,0],[3,5,0,8,8,0],[11,0,1,11,11,0],[11,0,1,11,11,0],[6,8,0,14,14,0],[13,4,0,17,17,0],[12,0,1,12,12,0],[5,2,0,7,7,0],[6,0,1,6,6,0],[13,0,1,13,13,0],[6,7,0,13,13,0],[12,0,1,12,12,0],[12,0,1,12,12,0],[11,0,1,11,11,0],[7,1,0,8,8,0],[8,0,0,8,8,0],[13,0,1,14,13,0]]},"S009":{"PR003":[[19,2,0,21,21,0],[29,0,1,29,29,0],[32,0,1,32,32,0],[38,6,0,44,44,0],[34,0,1,34,34,0],[29,12,0,41,41,0],[18,17,0,35,35,0],[21,0,1,21,21,0],[27,3,0,30,30,0],[27,9,0,37,36,0],[33,3,0,36,36,0],[31,2,0,33,33,0],[27,0,1,27,27,0],[17,4,0,21,21,0],[22,0,0,22,22,0],[38,0,1,38,38,0],[29,1,0,30,30,0],[30,4,0,34,34,0],[31,0,1,31,31,0],[37,0,1,37,37,0],[19,0,1,19,19,0],[12,10,0,22,22,0],[28,0,1,28,28,0],[27,0,1,27,27,0],[29,0,1,29,29,0],[43,0,1,43,43,0],[28,7,0,35,35,0],[18,1,0,19,19,0],[22,0,1,22,22,0],[41,0,1,41,41,0]],"PR004":[[15,12,0,27,27,0],[33,0,1,33,33,0],[36,0,1,36,36,0],[31,8,0,40,39,0],[27,0,1,27,27,0],[34,5,0,40,39,0],[23,2,0,25,25,0],[20,0,1,20,20,0],[32,0,1,32,32,0],[20,16,0,37,36,0],[30,2,0,32,32,0],[33,4,0,38,37,0],[32,0,1,32,32,0],[27,0,1,27,27,0],[19,4,0,23,23,0],[27,1,0,28,28,0],[21,6,0,27,27,0],[33,0,1,33,33,0],[28,11,0,39,39,0],[27,9,0,36,36,0],[19,0,1,19,19,0],[13,6,0,19,19,0],[24,5,0,29,29,0],[30,2,0,32,32,0],[37,0,1,37,37,0],[32,1,0,33,33,0],[31,0,1,32,31,0],[16,3,0,19,19,0],[14,8,0,22,22,0],[34,0,1,34,34,0]],"PR005":[[19,0,1,19,19,0],[24,9,0,33,33,0],[23,0,1,23,23,0],[25,3,0,28,28,0],[21,3,0,24,24,0],[27,0,1,27,27,0],[16,0,1,16,16,0],[13,0,1,13,13,0],[27,0,1,27,27,0],[24,0,1,24,24,0],[22,0,1,22,22,0],[33,3,0,36,36,0],[25,0,1,25,25,0],[18,0,1,18,18,0],[9,7,0,16,16,0],[22,2,0,24,24,0],[16,6,0,22,22,0],[27,1,0,29,28,0],[27,0,1,27,27,0],[22,0,1,22,22,0],[13,0,1,13,13,0],[8,6,0,14,14,0],[23,4,0,27,27,0],[23,0,1,23,23,0],[26,2,0,29,28,0],[22,6,0,28,28,0],[27,2,0,29,29,0],[15,0,1,15,15,0],[13,3,0,16,16,0],[27,5,0,33,32,0]],"PR006":[[9,2,0,11,11,0],[15,0,1,15,15,0],[16,0,0,16,16,0],[14,3,0,18,17,0],[16,2,0,18,18,0],[13,3,0,16,16,0],[5,5,0,10,10,0],[12,0,1,12,12,0],[16,0,1,16,16,0],[13,0,1,13,13,0],[12,6,0,19,18,0],[16,0,0,16,16,0],[11,4,0,15,15,0],[9,2,0,11,11,0],[10,0,1,10,10,0],[11,0,1,11,11,0],[11,5,0,16,16,0],[14,5,0,19,19,0],[14,0,1,14,14,0],[17,0,1,17,17,0],[6,4,0,10,10,0],[3,7,0,10,10,0],[13,0,0,13,13,0],[14,0,1,14,14,0],[11,6,0,17,17,0],[9,6,0,15,15,0],[11,4,0,15,15,0],[9,0,1,9,9,0],[7,3,0,10,10,0],[5,12,0,17,17,0]],"PR007":[[7,4,0,11,11,0],[11,9,0,20,20,0],[12,5,0,17,17,0],[18,0,1,18,18,0],[15,2,0,17,17,0],[15,0,0,15,15,0],[10,0,0,10,10,0],[10,2,0,12,12,0],[15,6,0,21,21,0],[15,0,1,15,15,0],[12,6,0,18,18,0],[15,0,1,15,15,0],[16,1,0,17,17,0],[11,0,1,11,11,0],[10,0,1,10,10,0],[15,0,1,15,15,0],[15,1,0,16,16,0],[17,2,0,19,19,0],[14,4,0,18,18,0],[18,0,1,18,18,0],[4,5,0,9,9,0],[9,1,0,10,10,0],[9,8,0,17,17,0],[11,4,0,15,15,0],[20,0,1,20,20,0],[10,6,0,16,16,0],[18,0,1,18,18,0],[9,0,1,9,9,0],[12,0,1,12,12,0],[13,8,0,21,21,0]],"PR008":[[14,0,1,14,14,0],[25,0,1,25,25,0],[22,0,1,22,22,0],[19,0,1,19,19,0],[19,0,1,19,19,0],[25,0,1,25,25,0],[10,5,0,15,15,0],[14,2,0,16,16,0],[18,5,0,23,23,0],[21,0,0,21,21,0],[20,0,0,20,20,0],[24,0,1,24,24,0],[22,0,1,22,22,0],[13,4,0,17,17,0],[18,1,0,19,19,0],[22,4,0,26,26,0],[21,0,1,21,21,0],[19,5,0,24,24,0],[24,0,1,24,24,0],[22,0,1,22,22,0],[12,0,1,12,12,0],[11,3,0,14,14,0],[21,0,1,21,21,0],[21,0,1,21,21,0],[15,10,0,25,25,0],[21,3,0,24,24,0],[22,0,1,22,22,0],[10,2,0,12,12,0],[12,0,1,12,12,0],[18,7,0,25,25,0]],"PR009":[[7,5,0,12,12,0],[15,0,1,15,15,0],[13,5,0,19,18,0],[9,7,0,16,16,0],[15,0,0,15,15,0],[14,0,1,14,14,0],[6,2,0,8,8,0],[10,0,1,10,10,0],[16,1,0,17,17,0],[11,5,0,17,16,0],[14,4,0,18,18,0],[19,0,0,19,19,0],[15,3,0,18,18,0],[11,0,1,11,11,0],[7,5,0,12,12,0],[13,0,0,13,13,0],[14,0,1,14,14,0],[12,8,0,20,20,0],[19,0,1,20,19,0],[17,1,0,18,18,0],[9,0,1,9,9,0],[8,0,1,8,8,0],[8,5,0,13,13,0],[15,3,0,18,18,0],[17,2,0,19,19,0],[14,0,1,14,14,0],[10,7,0,17,17,0],[10,1,0,11,11,0],[10,0,1,10,10,0],[16,0,1,16,16,0]],"PR010":[[10,7,0,17,17,0],[22,0,1,22,22,0],[21,0,1,21,21,0],[20,0,1,20,20,0],[23,0,1,23,23,0],[24,0,1,24,24,0],[14,0,1,14,14,0],[8,7,0,15,15,0],[20,0,1,20,20,0],[17,8,0,25,25,0],[19,1,0,21,20,0],[25,1,0,27,26,0],[20,0,1,20,20,0],[14,1,0,15,15,0],[14,0,1,14,14,0],[18,0,1,18,18,0],[11,12,0,24,23,0],[28,0,1,28,28,0],[18,7,0,25,25,0],[20,0,1,20,20,0],[12,0,0,12,12,0],[12,0,1,12,12,0],[18,2,0,20,20,0],[19,0,1,19,19,0],[22,0,1,22,22,0],[22,0,1,22,22,0],[22,0,1,22,22,0],[13,0,1,13,13,0],[20,0,0,20,20,0],[24,0,1,24,24,0]],"PR012":[[9,2,0,11,11,0],[12,6,0,18,18,0],[15,0,1,15,15,0],[16,0,1,16,16,0],[20,0,1,21,20,0],[16,0,1,16,16,0],[10,0,1,10,10,0],[13,0,1,13,13,0],[14,5,0,20,19,0],[10,3,0,13,13,0],[16,2,0,18,18,0],[12,6,0,18,18,0],[16,0,1,16,16,0],[12,0,1,12,12,0],[5,7,0,12,12,0],[14,0,1,14,14,0],[15,0,1,15,15,0],[13,4,0,18,17,0],[18,0,1,18,18,0],[16,0,0,16,16,0],[9,0,1,9,9,0],[8,0,1,8,8,0],[14,0,1,14,14,0],[8,6,0,14,14,0],[15,0,1,15,15,0],[12,2,0,14,14,0],[14,0,1,14,14,0],[8,1,0,9,9,0],[9,2,0,11,11,0],[17,1,0,18,18,0]],"PR014":[[3,3,0,6,6,0],[8,1,0,9,9,0],[9,0,1,9,9,0],[5,4,0,9,9,0],[8,0,0,8,8,0],[8,0,1,8,8,0],[6,0,1,6,6,0],[6,0,0,6,6,0],[6,4,0,10,10,0],[7,1,0,8,8,0],[3,6,0,9,9,0],[8,0,0,8,8,0],[7,0,1,7,7,0],[4,2,0,6,6,0],[5,1,0,6,6,0],[7,0,0,7,7,0],[7,2,0,9,9,0],[8,0,1,8,8,0],[10,0,0,10,10,0],[9,0,1,9,9,0],[5,0,0,5,5,0],[6,0,1,6,6,0],[7,0,1,7,7,0],[9,1,0,10,10,0],[6,3,0,9,9,0],[6,3,0,9,9,0],[10,0,0,11,10,0],[3,2,0,5,5,0],[6,0,0,6,6,0],[7,0,0,7,7,0]],"PR015":[[4,4,0,8,8,0],[6,10,0,16,16,0],[13,0,1,13,13,0],[13,0,1,13,13,0],[13,0,0,14,13,0],[13,1,0,14,14,0],[5,3,0,8,8,0],[6,2,0,8,8,0],[13,2,0,15,15,0],[11,0,1,11,11,0],[12,0,1,12,12,0],[10,0,1,10,10,0],[14,0,1,14,14,0],[9,0,1,9,9,0],[8,0,0,8,8,0],[11,0,0,11,11,0],[9,2,0,11,11,0],[13,0,1,13,13,0],[13,0,0,13,13,0],[11,1,0,12,12,0],[9,0,0,9,9,0],[4,3,0,7,7,0],[13,0,0,14,13,0],[9,0,1,9,9,0],[15,0,1,15,15,0],[12,2,0,14,14,0],[13,1,0,14,14,0],[7,0,1,7,7,0],[8,1,0,9,9,0],[11,0,1,11,11,0]]},"S010":{"PR003":[[18,4,0,22,22,0],[26,5,0,31,31,0],[33,0,0,33,33,0],[36,0,1,36,36,0],[30,4,0,34,34,0],[23,11,0,34,34,0],[18,5,0,23,23,0],[21,4,0,25,25,0],[32,0,0,32,32,0],[26,10,0,37,36,0],[34,0,1,34,34,0],[17,13,0,30,30,0],[17,15,0,32,32,0],[23,0,1,23,23,0],[22,0,1,22,22,0],[31,0,1,31,31,0],[23,9,0,32,32,0],[33,0,1,33,33,0],[30,0,1,30,30,0],[26,11,0,37,37,0],[19,0,1,20,19,0],[17,2,0,19,19,0],[27,8,0,35,35,0],[31,0,1,31,31,0],[37,1,0,38,38,0],[37,0,1,37,37,0],[29,7,0,36,36,0],[21,3,0,24,24,0],[24,0,1,24,24,0],[36,7,0,44,43,0]],"PR004":[[14,5,0,19,19,0],[20,13,0,33,33,0],[19,11,0,30,30,0],[20,5,0,25,25,0],[23,3,0,26,26,0],[26,2,0,28,28,0],[13,3,0,16,16,0],[11,9,0,20,20,0],[29,3,0,32,32,0],[20,6,0,26,26,0],[19,13,0,32,32,0],[27,1,0,28,28,0],[23,0,1,23,23,0],[13,3,0,16,16,0],[7,12,0,19,19,0],[25,0,0,25,25,0],[22,0,1,23,22,0],[17,7,0,24,24,0],[20,0,1,20,20,0],[26,0,1,27,26,0],[16,0,1,16,16,0],[16,0,0,16,16,0],[21,0,1,21,21,0],[22,0,1,22,22,0],[19,13,0,32,32,0],[25,0,1,25,25,0],[16,8,0,24,24,0],[17,0,1,17,17,0],[10,7,0,17,17,0],[22,0,1,22,22,0]],"PR005":[[15,0,1,15,15,0],[20,6,0,26,26,0],[25,0,1,25,25,0],[24,8,0,32,32,0],[25,1,0,26,26,0],[20,2,0,22,22,0],[19,0,1,19,19,0],[13,6,0,19,19,0],[25,0,1,25,25,0],[14,16,0,30,30,0],[24,2,0,26,26,0],[28,3,0,31,31,0],[15,6,0,21,21,0],[19,3,0,22,22,0],[12,7,0,19,19,0],[24,1,0,26,25,0],[22,0,1,22,22,0],[21,6,0,27,27,0],[24,0,1,24,24,0],[30,0,1,31,30,0],[13,0,1,13,13,0],[15,4,0,19,19,0],[17,14,0,31,31,0],[20,0,1,20,20,0],[15,11,0,26,26,0],[33,0,1,34,33,0],[28,0,1,28,28,0],[16,0,1,16,16,0],[11,9,0,20,20,0],[26,0,1,26,26,0]],"PR006":[[10,0,1,10,10,0],[10,5,0,15,15,0],[14,0,1,14,14,0],[14,0,0,14,14,0],[16,3,0,19,19,0],[17,0,1,17,17,0],[9,4,0,13,13,0],[10,0,1,10,10,0],[14,0,1,14,14,0],[17,1,0,18,18,0],[17,0,1,18,17,0],[11,8,0,19,19,0],[14,4,0,18,18,0],[12,0,1,12,12,0],[9,1,0,10,10,0],[16,0,0,16,16,0],[17,2,0,19,19,0],[9,9,0,18,18,0],[10,8,0,18,18,0],[15,0,1,15,15,0],[8,0,1,8,8,0],[6,4,0,10,10,0],[15,0,1,15,15,0],[14,0,1,14,14,0],[15,0,1,15,15,0],[19,0,1,20,19,0],[15,2,0,17,17,0],[8,0,1,8,8,0],[11,0,1,11,11,0],[14,0,1,14,14,0]],"PR007":[[11,0,1,11,11,0],[16,0,0,16,16,0],[11,10,0,21,21,0],[20,0,1,20,20,0],[17,0,1,17,17,0],[21,0,1,21,21,0],[14,0,1,14,14,0],[9,4,0,13,13,0],[14,3,0,17,17,0],[14,0,1,14,14,0],[19,0,1,19,19,0],[17,1,0,18,18,0],[15,0,1,15,15,0],[10,4,0,14,14,0],[9,0,1,9,9,0],[18,0,0,18,18,0],[18,0,0,18,18,0],[17,8,0,25,25,0],[17,1,0,18,18,0],[12,11,0,23,23,0],[10,0,1,10,10,0],[12,0,1,12,12,0],[14,0,1,14,14,0],[16,0,1,16,16,0],[15,6,0,21,21,0],[20,2,0,22,22,0],[11,7,0,18,18,0],[7,7,0,14,14,0],[11,0,0,11,11,0],[19,0,1,19,19,0]],"PR008":[[19,0,0,19,19,0],[17,10,0,27,27,0],[23,5,0,29,28,0],[21,0,1,21,21,0],[23,0,1,23,23,0],[28,0,1,28,28,0],[9,7,0,16,16,0],[9,7,0,16,16,0],[18,0,1,18,18,0],[26,1,0,28,27,0],[24,1,0,26,25,0],[21,0,1,21,21,0],[24,0,0,25,24,0],[11,4,0,15,15,0],[16,0,1,16,16,0],[18,6,0,24,24,0],[16,2,0,18,18,0],[20,0,1,20,20,0],[24,0,1,24,24,0],[22,0,1,22,22,0],[10,8,0,18,18,0],[13,0,1,13,13,0],[24,0,1,24,24,0],[17,4,0,21,21,0],[22,2,0,24,24,0],[22,8,0,31,30,0],[23,3,0,26,26,0],[11,3,0,14,14,0],[16,0,0,16,16,0],[26,0,1,27,26,0]],"PR009":[[13,0,1,13,13,0],[18,0,1,18,18,0],[15,0,1,15,15,0],[19,0,1,19,19,0],[13,3,0,16,16,0],[19,0,1,20,19,0],[11,0,1,11,11,0],[7,4,0,11,11,0],[14,4,0,18,18,0],[13,0,1,13,13,0],[13,8,0,22,21,0],[17,0,1,17,17,0],[13,0,1,13,13,0],[6,5,0,11,11,0],[4,7,0,11,11,0],[17,1,0,19,18,0],[19,0,1,19,19,0],[18,0,1,18,18,0],[9,6,0,15,15,0],[4,13,0,17,17,0],[11,0,1,11,11,0],[10,0,1,10,10,0],[12,2,0,14,14,0],[14,0,1,14,14,0],[13,0,1,13,13,0],[18,0,1,18,18,0],[16,3,0,19,19,0],[8,4,0,12,12,0],[5,6,0,11,11,0],[17,1,0,18,18,0]],"PR010":[[14,0,0,14,14,0],[18,2,0,20,20,0],[21,0,1,21,21,0],[17,0,1,17,17,0],[17,0,1,17,17,0],[20,0,1,20,20,0],[9,3,0,12,12,0],[13,0,0,13,13,0],[11,12,0,23,23,0],[10,7,0,17,17,0],[17,0,1,17,17,0],[20,0,1,20,20,0],[17,0,1,17,17,0],[10,0,1,10,10,0],[11,0,1,11,11,0],[17,1,0,18,18,0],[12,5,0,17,17,0],[17,3,0,20,20,0],[19,0,1,19,19,0],[17,0,1,17,17,0],[12,0,0,12,12,0],[10,0,1,10,10,0],[16,2,0,18,18,0],[16,0,1,16,16,0],[20,0,0,20,20,0],[17,5,0,22,22,0],[18,0,1,18,18,0],[5,5,0,10,10,0],[18,0,0,18,18,0],[9,9,0,18,18,0]],"PR012":[[8,0,1,8,8,0],[12,0,1,12,12,0],[7,7,0,14,14,0],[12,0,1,12,12,0],[8,3,0,11,11,0],[14,0,1,14,14,0],[6,2,0,8,8,0],[9,0,1,9,9,0],[8,3,0,11,11,0],[8,2,0,10,10,0],[10,0,1,10,10,0],[12,0,1,12,12,0],[12,0,1,12,12,0],[8,0,0,8,8,0],[8,1,0,9,9,0],[10,0,1,10,10,0],[9,2,0,11,11,0],[10,2,0,12,12,0],[11,1,0,12,12,0],[12,0,1,12,12,0],[2,5,0,7,7,0],[7,0,1,7,7,0],[12,0,1,12,12,0],[9,2,0,11,11,0],[15,0,1,15,15,0],[13,0,1,13,13,0],[8,4,0,12,12,0],[7,0,0,7,7,0],[6,4,0,10,10,0],[14,0,0,14,14,0]],"PR014":[[3,3,0,6,6,0],[3,5,0,8,8,0],[6,3,0,9,9,0],[6,3,0,9,9,0],[7,0,1,7,7,0],[6,2,0,8,8,0],[5,0,1,5,5,0],[5,1,0,6,6,0],[6,1,0,7,7,0],[5,0,1,5,5,0],[3,4,0,7,7,0],[8,0,1,8,8,0],[6,1,0,7,7,0],[5,0,1,5,5,0],[3,2,0,5,5,0],[2,6,0,8,8,0],[3,3,0,6,6,0],[6,0,0,6,6,0],[7,0,1,7,7,0],[5,2,0,7,7,0],[4,0,1,4,4,0],[4,0,1,4,4,0],[6,0,0,6,6,0],[1,6,0,7,7,0],[8,0,1,8,8,0],[7,0,1,7,7,0],[8,0,1,8,8,0],[5,0,1,5,5,0],[4,0,0,4,4,0],[8,0,0,8,8,0]],"PR015":[[8,0,1,8,8,0],[11,2,0,13,13,0],[9,2,0,12,11,0],[7,4,0,11,11,0],[7,7,0,14,14,0],[15,0,0,15,15,0],[6,0,1,6,6,0],[6,1,0,7,7,0],[5,8,0,13,13,0],[10,1,0,11,11,0],[6,6,0,12,12,0],[10,1,0,11,11,0],[10,3,0,13,13,0],[4,2,0,6,6,0],[8,0,1,8,8,0],[11,0,1,12,11,0],[8,0,1,8,8,0],[10,2,0,12,12,0],[12,0,0,12,12,0],[12,0,1,12,12,0],[6,0,1,6,6,0],[6,0,0,6,6,0],[8,3,0,11,11,0],[9,1,0,10,10,0],[11,0,1,11,11,0],[13,1,0,14,14,0],[6,5,0,11,11,0],[7,0,1,7,7,0],[7,2,0,9,9,0],[11,0,1,11,11,0]]}}};
+const SRC=JSON.parse(JSON.stringify(db));
+function $(id){return document.getElementById(id)}
+const entries=Object.entries;
+let ids=Object.keys(db.products);
+const fmt=n=>String(n).padStart(2,'0'),iso=d=>d.toISOString().slice(0,10);
+function addDays(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)}
+let dayDates=[];
+function initBuiltinDates(){let max=30;for(let s in SRC.rows)for(let p in SRC.rows[s])max=Math.max(max,SRC.rows[s][p].length);return Array.from({length:max},(_,i)=>addDays('2026-11-01',i))}
+function date(n){if(n>=1&&n<=dayDates.length)return dayDates[n-1];const last=dayDates[dayDates.length-1]||'2026-11-30';return addDays(last,n-dayDates.length)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveText(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function save(text,name){saveText(text,name,'application/json;charset=utf-8')}
+function validCoef(v){return Number.isFinite(v)&&v>=0.1&&v<=3&&Math.abs(Math.round(v*100)-v*100)<1e-6}
+function targetFor(sales,n,coef){return Math.ceil(sales*Math.round(coef*100)/(100*n))}
+
+let selected='PR004',set,items={},valid=false,sort='id',pending=null,dataMeta={source:'builtin'};
+const SCHEME_LETTERS='ABCD';
+let cmpCols=[{scope:'store',coef:'1.2'},{scope:'store',coef:'1.3'},{scope:'store',coef:'1.5'}];
+
+/* ---------- 数据栏 ---------- */
+function dataTag(){return dataMeta.source==='import'?('imp|'+dataMeta.file+'|'+dataMeta.count+'|'+dataMeta.at):'builtin'}
+function fillSelects(){
+ $('shop').innerHTML='';$('day').innerHTML='';
+ for(let [k,v] of entries(db.shops))$('shop').add(new Option(v+' · '+k,k));
+ dayDates.forEach((d,i)=>$('day').add(new Option(d,i+1)));
+ $('lead').textContent='销售窗口为 1 天的 '+ids.length+' 款日常面包。按闭店前的记录估算次日需求，店长核对供货、活动与预订，确认后仅保存本地草稿。';
+ updateDataBar();
+}
+function updateDataBar(){
+ const imp=dataMeta.source==='import';
+ $('dataBadge').textContent=imp?'已导入':'内置';$('dataBadge').className='badge'+(imp?' imp':'');
+ const shopsN=Object.keys(db.shops).length,range=dayDates.length?dayDates[0]+' 至 '+dayDates[dayDates.length-1]:'—';
+ if(!imp){
+  $('dataLabel').textContent='2026 年 11 月模拟台账';
+  $('dataDesc').textContent='覆盖 '+shopsN+' 家门店 · '+ids.length+' 款商品 · '+range+'。可直接演示，也可导入门店数据替换为本次闭店数据。';
+  $('modeTag').textContent='教学数据回放 · 离线版';
+  $('foot').innerHTML='来源　02 / M01、M02、M07　·　06C / S01　·　07 / W01 十一月明细。仅使用 2026 年 11 月的模拟台账。<br>历史配送已按日结算。次日供货、活动系数均为人工情境输入。正式上线需接入审批与在途台账。';
+  $('resetData').hidden=true;
+ }else{
+  $('dataLabel').textContent='导入文件：'+dataMeta.file;
+  $('dataDesc').textContent='共 '+dataMeta.count+' 条记录 · '+shopsN+' 家门店 · '+ids.length+' 款商品 · '+range+'。数据仅保存在本页内存，刷新或恢复内置后清除；草稿按当前数据集隔离保存。';
+  $('modeTag').textContent='本地数据导入 · 离线版';
+  $('foot').textContent='当前使用导入数据：'+dataMeta.file+'（'+dataMeta.at+' 导入）。文件在浏览器本地解析，未上传。次日供货、活动系数仍为人工输入，草稿不会提交总部。';
+  $('resetData').hidden=false;
+ }
+}
+
+/* ---------- 数据导入、导出与校验 ---------- */
+const REQ_COLS=['日期','门店编号','产品编号','期初库存','签收入库量','总销量','报损量','缺货标识','期末库存','申请量','发出量','签收量','配送报损量'];
+const EXPORT_COLS=['日期','门店编号','门店名称','产品编号','产品名称','类别','销售窗口天','经营方式','期初库存','签收入库量','总销量','报损量','缺货标识','期末库存','申请量','发出量','签收量','配送报损量'];
+function toInt(v){const s=String(v??'').trim();if(!/^\d+$/.test(s))return null;const n=+s;return Number.isSafeInteger(n)?n:null}
+function normDate(v){const m=String(v??'').trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return iso(dt)}
+function parseCSV(text){
+ text=String(text||'').replace(/^\uFEFF/,'');const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;
+  else if(c===','){row.push(cell);cell=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()!==''))rows.push(row);row=[];cell=''}
+  else cell+=c;
+ }
+ row.push(cell);if(row.some(x=>String(x).trim()!==''))rows.push(row);return rows;
+}
+function datasetToObjects(j){
+ const dates=j.dates&&j.dates.length?j.dates:Array.from({length:30},(_,i)=>addDays('2026-11-01',i));
+ const headers=[...REQ_COLS,'门店名称','产品名称','类别','销售窗口天','经营方式'];const objs=[];
+ for(let [shop,smap] of entries(j.rows||{}))for(let [p,arr] of entries(smap||{}))(arr||[]).forEach((a,i)=>{if(!a)return;const d=dates[i];if(!d)return;objs.push({'日期':d,'门店编号':shop,'门店名称':(j.shops||{})[shop]||shop,'产品编号':p,'产品名称':(j.products||{})[p]||p,'类别':'日常面包','销售窗口天':'1','经营方式':'常规供应','期初库存':0,'签收入库量':a[4],'总销量':a[0],'报损量':a[1],'缺货标识':a[2],'期末库存':a[5],'申请量':a[3],'发出量':a[4],'签收量':a[4],'配送报损量':0})});
+ return {objs,headers};
+}
+function buildDataset(recs){
+ const shops={},products={},map={},dateSet=new Set();
+ for(let r of recs){
+  if(!shops[r.shop]||shops[r.shop]===r.shop)shops[r.shop]=r.shopName||shops[r.shop]||r.shop;
+  products[r.prod]=products[r.prod]||r.prodName||r.prod;
+  dateSet.add(r.d);if(map[r.shop]==null)map[r.shop]={};if(map[r.shop][r.prod]==null)map[r.shop][r.prod]={};map[r.shop][r.prod][r.d]=r.vals;
+ }
+ const ds=[...dateSet].sort(),dates=[];let cur=ds[0];const last=ds[ds.length-1];
+ while(cur<=last){dates.push(cur);cur=addDays(cur,1)}
+ const rows={};
+ for(let s of Object.keys(shops)){rows[s]={};for(let p of Object.keys(products)){const arr=dates.map(d=>{const v=map[s]&&map[s][p]&&map[s][p][d];return v?v.slice():null});if(arr.some(Boolean))rows[s][p]=arr}}
+ const usedP={};for(let p of Object.keys(products))if(Object.values(rows).some(m=>m[p]))usedP[p]=products[p];
+ const usedS={};for(let s of Object.keys(rows))if(Object.keys(rows[s]).length)usedS[s]=shops[s];
+ return {shops:usedS,products:usedP,rows,dates};
+}
+function parseText(text,fileName){
+ const out={ok:false,errors:[],warnings:[],dataset:null,count:0,validCount:0,fileName};
+ const clean=String(text||'').replace(/^\uFEFF/,'').trim();
+ if(!clean){out.errors.push({line:0,msg:'文件为空'});return out}
+ let objs=[],headers=[];
+ try{
+  if(/\.json$/i.test(fileName)||/^[\[{]/.test(clean)){
+   const j=JSON.parse(clean);
+   if(Array.isArray(j)){objs=j.map(o=>o&&typeof o==='object'?o:{});headers=[...new Set(objs.flatMap(o=>Object.keys(o).map(k=>String(k).trim())))]}
+   else if(j&&typeof j==='object'&&j.rows&&j.shops&&j.products){const t=datasetToObjects(j);objs=t.objs;headers=t.headers}
+   else throw new Error('JSON 需为记录数组，或包含 shops/products/rows 的数据对象');
+  }else{
+   const table=parseCSV(clean);
+   if(table.length<2){out.errors.push({line:1,msg:'CSV 至少需要表头行和一行数据'});return out}
+   headers=table[0].map(h=>String(h).trim());
+   objs=table.slice(1).map(r=>{const o={};headers.forEach((h,i)=>o[h]=String(r[i]??'').trim());return o});
+  }
+ }catch(e){out.errors.push({line:0,msg:'文件解析失败：'+e.message});return out}
+ const missing=REQ_COLS.filter(c=>!headers.includes(c));
+ if(missing.length){out.errors.push({line:1,msg:'缺少必要列：'+missing.join('、')});return out}
+ const hasChannels=['线下销量','线上销量','预订团购销量'].every(c=>headers.includes(c));
+ const recs=[],errors=[],seen=new Map();
+ objs.forEach((raw,i)=>{
+  const o={};headers.forEach(h=>o[h]=String(raw[h]??'').trim());
+  const line=i+2,bad=[],d=normDate(o['日期']),shop=o['门店编号'],prod=o['产品编号'];
+  if(!d)bad.push('日期格式应为 YYYY-MM-DD');
+  if(!shop)bad.push('门店编号为空');if(!prod)bad.push('产品编号为空');
+  const nums={};['期初库存','签收入库量','总销量','报损量','缺货标识','期末库存','申请量','发出量','签收量','配送报损量'].forEach(c=>{const n=toInt(o[c]);if(n===null)bad.push(c+'应为非负整数');else nums[c]=n});
+  if(nums['缺货标识']!==undefined&&![0,1].includes(nums['缺货标识']))bad.push('缺货标识只能为 0 或 1');
+  if(o['类别']&&o['类别']!=='日常面包')bad.push('类别应为日常面包');
+  if(o['销售窗口天']&&toInt(o['销售窗口天'])!==1)bad.push('销售窗口天应为 1');
+  if(o['经营方式']&&o['经营方式']!=='常规供应')bad.push('经营方式应为常规供应');
+  if(hasChannels){const ch=['线下销量','线上销量','预订团购销量'].map(c=>toInt(o[c]));if(ch.some(v=>v===null))bad.push('渠道销量应为非负整数');else if(nums['总销量']!==undefined&&ch[0]+ch[1]+ch[2]!==nums['总销量'])bad.push('总销量≠线下+线上+预订团购')}
+  const enough=['期初库存','签收入库量','总销量','报损量','缺货标识','期末库存','申请量','发出量','签收量','配送报损量'].every(c=>nums[c]!==undefined);
+  if(enough){
+   if(nums['期初库存']!==0||nums['期末库存']!==0)bad.push('期初和期末库存应为 0（试点商品当日不可结转）');
+   if(nums['期初库存']+nums['签收入库量']!==nums['总销量']+nums['报损量']+nums['期末库存'])bad.push('库存不平：期初+签收入库≠总销量+报损量+期末');
+   if(nums['签收入库量']!==nums['签收量'])bad.push('签收入库量与配送签收量不一致');
+   if(nums['发出量']!==nums['签收量']+nums['配送报损量'])bad.push('发出量≠签收量+配送报损量');
+  }
+  if(d&&shop&&prod){const key=d+'|'+shop+'|'+prod;if(seen.has(key))bad.push('重复记录：日期+门店+产品与第 '+seen.get(key)+' 行重复');else seen.set(key,line)}
+  if(bad.length){errors.push({line,msg:bad.join('；')});return}
+  recs.push({d,shop,prod,shopName:o['门店名称']||shop,prodName:o['产品名称']||prod,vals:[nums['总销量'],nums['报损量'],nums['缺货标识'],nums['申请量'],nums['签收入库量'],nums['期末库存']]});
+ });
+ out.validCount=recs.length;
+ if(errors.length){out.errors=errors;out.count=0;return out}
+ if(!recs.length){out.errors.push({line:0,msg:'没有有效数据行'});return out}
+ const ds=buildDataset(recs);out.dataset=ds;out.count=recs.length;
+ let okCombos=0,shortCombos=0,gapCombos=0;
+ for(let s of Object.keys(ds.rows))for(let p of Object.keys(ds.rows[s])){
+  const arr=ds.rows[s][p],idx=[];arr.forEach((v,i)=>{if(v)idx.push(i)});
+  let run=0,maxRun=0,hasGap=false;idx.forEach((i,j)=>{run=(j&&i===idx[j-1]+1)?run+1:1;maxRun=Math.max(maxRun,run);if(j&&i!==idx[j-1]+1)hasGap=true});
+  if(maxRun>=7)okCombos++;else shortCombos++;
+  if(hasGap)gapCombos++;
+ }
+ if(!okCombos){out.ok=false;out.dataset=null;out.errors.push({line:0,msg:'没有门店商品组合具备连续 7 天记录，无法生成次日建议。请检查日期覆盖。'});return out}
+ if(shortCombos)out.warnings.push(shortCombos+' 个门店商品组合连续记录不足 7 天，分析时对应行会暂停。');
+ if(gapCombos)out.warnings.push(gapCombos+' 个组合在记录区间内存在日期缺口，缺失日按无数据处理。');
+ if(ds.dates.length<15)out.warnings.push('共 '+ds.dates.length+' 天记录，不足 15 天，导入后默认使用 7 天窗口。');
+ out.ok=true;return out;
+}
+function csvCell(v){v=String(v??'');return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportRow(d,s,p,a){
+ return [d,s,db.shops[s]||s,p,db.products[p]||p,'日常面包','1','常规供应',0,a[4],a[0],a[1],a[2],a[5],a[3],a[4],a[4],0].map(csvCell).join(',');
+}
+function exportCurrentCSV(){
+ const out=[EXPORT_COLS.join(',')];
+ for(let di=0;di<dayDates.length;di++)for(let s of Object.keys(db.shops))for(let p of ids){const a=db.rows[s]&&db.rows[s][p]&&db.rows[s][p][di];if(a)out.push(exportRow(dayDates[di],s,p,a))}
+ saveText('\uFEFF'+out.join('\r\n')+'\r\n','麦悦智补_当前数据_'+dayDates[0]+'_'+dayDates[dayDates.length-1]+'.csv');
+}
+function templateCSV(){
+ const out=[EXPORT_COLS.join(',')],arr=SRC.rows.S005&&SRC.rows.S005.PR004;
+ if(arr){const end=arr.length>=26?25:arr.length-1,start=end-6;for(let i=Math.max(0,start);i<=end;i++)if(arr[i])out.push(exportRow(addDays('2026-11-01',i),'S005','PR004',arr[i]))}
+ return '\uFEFF'+out.join('\r\n')+'\r\n';
+}
+function downloadTemplate(){saveText(templateCSV(),'麦悦智补_导入模板_7天示例.csv')}
+function resetImportUI(){
+ pending=null;$('impFile').value='';$('impResult').hidden=true;$('impSummary').innerHTML='';$('impWarn').hidden=true;$('impWarn').textContent='';$('impErrWrap').hidden=true;$('impErrs').innerHTML='';$('impMore').textContent='';$('impMsg').textContent='';$('impApply').disabled=true;$('impApply').textContent='开始分析';
+}
+function showImportResult(res,fileName){
+ const ok=res.ok;pending=ok?{dataset:res.dataset,fileName,count:res.count}:null;
+ let s='<p><b class="'+(ok?'msg-ok':'msg-bad')+'">'+(ok?'校验通过':'校验未通过')+'</b>　文件：'+esc(fileName)+'　'+(ok?'可导入 '+res.count+' 条记录':'有效记录 '+res.validCount+' 条')+(res.errors&&res.errors.length?'，问题 '+res.errors.length+' 条':'')+'</p>';
+ if(res.dataset)s+='<p class="muted">'+Object.keys(res.dataset.shops).length+' 家门店 · '+Object.keys(res.dataset.products).length+' 款商品 · '+esc(res.dataset.dates[0])+' 至 '+esc(res.dataset.dates[res.dataset.dates.length-1])+'（共 '+res.dataset.dates.length+' 天）</p>';
+ $('impSummary').innerHTML=s;
+ const warnings=res.warnings||[];
+ $('impWarn').hidden=!warnings.length;$('impWarn').innerHTML=warnings.length?'<b>提示</b><br>'+warnings.map(esc).join('<br>'):'';
+ const errs=res.errors||[];
+ $('impErrWrap').hidden=!errs.length;
+ if(errs.length){
+  $('impErrs').innerHTML=errs.slice(0,100).map(e=>'<tr><td>'+(e.line||'—')+'</td><td>'+esc(e.msg)+'</td></tr>').join('');
+  $('impMore').textContent=errs.length>100?'仅显示前 100 条问题，共 '+errs.length+' 条。':'';
+ }
+ $('impResult').hidden=false;
+ $('impApply').disabled=!ok;
+ $('impApply').textContent=ok?'开始分析（'+res.count+' 条）':'开始分析';
+ $('impMsg').textContent=ok?'校验通过，可点击“开始分析”替换当前数据。':(errs.length?'请按问题清单修正文件后重新导入；本次未改动当前数据。':'');
+}
+function showImportFatal(msg){pending=null;$('impResult').hidden=true;$('impMsg').textContent=msg;$('impApply').disabled=true}
+function readImportFile(f){
+ if(f.size>8*1024*1024){showImportFatal('文件超过 8MB，请拆分后导入。');return}
+ $('impMsg').textContent='正在读取 '+f.name+' …';
+ const fr=new FileReader();
+ fr.onload=()=>{let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(fr.result)}catch(e){try{text=new TextDecoder('gbk').decode(fr.result)}catch(e2){text=new TextDecoder().decode(fr.result)}}
+  $('impMsg').textContent='';showImportResult(parseText(text,f.name),f.name)};
+ fr.onerror=()=>showImportFatal('文件读取失败，请重试。');
+ fr.readAsArrayBuffer(f);
+}
+function hasWindow(shop,dayIdx,n){return ids.some(k=>{const arr=db.rows[shop]&&db.rows[shop][k];if(!arr||arr.length<dayIdx||dayIdx<n)return false;const h=arr.slice(dayIdx-n,dayIdx);return h.length===n&&h.every(a=>a&&a.length===6&&a.every(v=>Number.isInteger(v)&&v>=0))})}
+function defaultView(){
+ const shops=Object.keys(db.shops);shops.sort((a,b)=>(b==='S005')-(a==='S005'));
+ for(let s of shops)for(let d=dayDates.length;d>=7;d--)if(hasWindow(s,d,7)){const w=(d>=15&&hasWindow(s,d,15))?15:7;return {shop:s,day:d,win:w}}
+ return {shop:shops[0],day:dayDates.length,win:dayDates.length>=15?15:7};
+}
+function applyImport(){
+ if(!pending||!pending.dataset)return;
+ const ds=pending.dataset;
+ db={shops:ds.shops,products:ds.products,rows:ds.rows};
+ ids=Object.keys(db.products);dayDates=ds.dates.slice();
+ cmpCols=[{scope:'store',coef:'1.2'},{scope:'store',coef:'1.3'},{scope:'store',coef:'1.5'}];
+ dataMeta={source:'import',file:pending.fileName,count:pending.count,at:new Date().toLocaleString('zh-CN',{hour12:false})};
+ fillSelects();
+ const v=defaultView();$('shop').value=v.shop;$('day').value=v.day;$('win').value=v.win;$('factor').value='1';$('factor').classList.remove('bad');$('known').value='0';
+ $('impDlg').close();pending=null;generate();
+ $('tip').textContent='已导入 '+dataMeta.file+'，共 '+dataMeta.count+' 条记录。当前为“供货尚未核实”，请选择演示假设、仓配已确认，或点商品名逐款录入后生成可选数量。';
+}
+function restoreBuiltin(){
+ const copy=JSON.parse(JSON.stringify(SRC));
+ db={shops:copy.shops,products:copy.products,rows:copy.rows};
+ ids=Object.keys(db.products);dayDates=initBuiltinDates();
+ cmpCols=[{scope:'store',coef:'1.2'},{scope:'store',coef:'1.3'},{scope:'store',coef:'1.5'}];
+ dataMeta={source:'builtin'};
+ fillSelects();
+ $('shop').value=db.shops.S005?'S005':Object.keys(db.shops)[0];
+ $('day').value=Math.min(26,dayDates.length);$('win').value='15';$('factor').value='1';$('factor').classList.remove('bad');$('known').value='0';
+ generate();$('tip').textContent='已恢复内置教学数据。';
+}
+
+/* ---------- 计算模型 ---------- */
+function effCoef(k){const r=items[k];return r&&r.own?r.coef:set.factor}
+function ownList(){
+ return ids.map(k=>items[k]).filter(r=>r&&!r.paused&&r.own).map(r=>({编码:r.k,名称:r.name,系数:r.coef,理由:r.why}));
+}
+function validWindow(hist,n){
+ return hist.length===n&&hist.every(a=>a&&a.length===6&&a.every(v=>Number.isInteger(v)&&v>=0)&&a[4]===a[0]+a[1]+a[5]&&a[5]===0);
+}
+function etaMinutes(eta){
+ if(typeof eta!=='string')return null;
+ const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(eta.trim());
+ return m?(+m[1]*60+ +m[2]):null;
+}
+function calc(r){
+ const f=r.supply,active=['在途','已确认未发'].includes(f.kind),mins=etaMinutes(f.eta);
+ r.hold=f.kind==='待核实'?'供货未核实':active&&!f.usable?'可售性未核实':active&&(mins===null||mins>480)?'到货时间待协调':'';
+ r.credit=r.hold?null:active?f.qty:0;
+ r.suggest=r.hold?null:Math.max(0,r.target-r.credit);
+ if(!r.manual)r.final=r.suggest;
+ if(r.hold||!(r.final>0))r.pick=false;
+}
+function recalcAll(){
+ for(const k of ids){const r=items[k];if(!r||r.paused)continue;if(!r.own)r.coef=set.factor;r.target=targetFor(r.sales,set.n,effCoef(k))+(r.extra||0);calc(r)}
+}
+function updateStatus(bad){
+ if(!valid)return;
+ const mode=$('known').value;
+ let s=date(set.day-set.n+1)+' 至 '+date(set.day)+'　|　'+(set.known?(mode==='2'?'仓配已确认其余无配货，点商品名可补录或调整供货。':'已采用演示假设，点商品名可补录供货。'):'当前仅显示需求目标。请核实在途与已确认配货，或点商品名逐款录入。');
+ if(Math.abs(set.factor-1)>1e-9||ownList().length)s+='　|　全店系数 '+set.factor.toFixed(2)+(ownList().length?'；单品覆盖 '+ownList().map(o=>o.名称+' '+o.系数.toFixed(2)+'（'+o.理由+'）').join('、'):'');
+ if(bad&&bad.length)s+='　|　'+bad.join('、')+' 数据缺失或库存不平，已暂停该行。';
+ $('status').textContent=s;
+}
+function generate(load=true,restoreMode=false){
+ if($('findItem')){$('findItem').value='';$('rowFilter').value='all'}
+ const old=load?restore():null;if(old&&old.__broken)$('saved').textContent='本地草稿读取失败，已按当前数据重新计算。';
+ let modeMismatch=false;
+ if(old&&!old.__broken&&old.items&&old.dataTag===dataTag()&&['0','1','2'].includes(old.mode)){
+  if(restoreMode)$('known').value=old.mode;
+  modeMismatch=$('known').value!==old.mode;
+ }
+ const fRaw=String($('factor').value).trim(),fc=Number(fRaw);
+ valid=false;items={};$('rows').innerHTML='';$('detail').innerHTML='';$('aiMsg').textContent='';
+ $('aiReview').innerHTML='';$('aiReview').hidden=true;$('sum').textContent='';$('title').textContent='';$('tip').textContent='';
+ if(typeof refreshWBState==='function')refreshWBState();
+ $('review').disabled=$('all').disabled=true;aiResult=null;aiExpired=false;aiTask=null;sort=sort||'id';
+ if(fRaw===''||!validCoef(fc)||!$('factor').checkValidity()){$('factor').classList.add('bad');$('status').textContent='全店活动系数需在 0.10 至 3.00 之间，最多两位小数。';$('saved').textContent='';renderCompare();syncUI();return}
+ $('factor').classList.remove('bad');
+ const mode=$('known').value;
+ set={shop:$('shop').value,n:+$('win').value,day:+$('day').value,factor:fc,mode,known:mode!=='0',coef:fc};
+ if(!set.day||set.day<set.n){$('status').textContent='历史天数不足，请改为 7 天或选择更晚的闭店日期。';renderCompare();syncUI();return}
+ const bad=[];
+ for(let k of ids){
+  const all=db.rows[set.shop]&&db.rows[set.shop][k]?db.rows[set.shop][k]:null,hist=all?all.slice(set.day-set.n,set.day):[];
+  if(!validWindow(hist,set.n)){
+   bad.push(k);
+   items[k]={k,name:db.products[k],paused:true,hold:'数据缺失或库存不平',sales:null,waste:null,days:null,avg:null,loss:'—',target:null,credit:null,suggest:null,final:null,pick:false,hist:[],extra:0,coef:fc,own:false,why:'',supply:{kind:'待核实',qty:0,eta:'08:00',usable:false}};
+   continue;
+  }
+  let total=i=>hist.reduce((s,a)=>s+a[i],0),sales=total(0),waste=total(1),days=total(2),avg=sales/set.n,loss=sales+waste?(100*waste/(sales+waste)).toFixed(2)+'%':'无基数';
+  let r=items[k]={k,name:db.products[k],sales,waste,avg,loss,days,hist,target:0,coef:fc,own:false,why:'',extra:0,reason:'',manual:false,supply:{kind:mode==='0'?'待核实':'无',qty:0,eta:'08:00',usable:false}};
+  r.target=targetFor(r.sales,set.n,effCoef(k))+(r.extra||0);
+  calc(r);
+ }
+ if(bad.length===ids.length){$('status').textContent=bad.join('、')+' 数据缺失或库存不平，已暂停计算。请检查导入数据，或更换闭店日期与窗口。';items={};valid=false;renderCompare();syncUI();return}
+ let cacheWarn=false;
+ if(old&&!old.__broken&&old.items&&old.dataTag===dataTag()){
+  for(let k of ids){
+   const o=old.items[k],r=items[k];if(!o||!r)continue;
+   if(!o.paused&&!r.paused){
+    if(!dataMatches(o,r)){cacheWarn=true;continue}
+    r.own=!!o.own;r.coef=o.own?o.coef:set.factor;r.why=o.own?(o.why||''):'';
+    r.extra=Number.isInteger(o.extra)&&o.extra>=0?o.extra:0;
+    r.target=targetFor(r.sales,set.n,effCoef(k))+(r.extra||0);
+    if(modeMismatch&&!(o.supply&&o.supply.edited))r.supply={kind:mode==='0'?'待核实':'无',qty:0,eta:'08:00',usable:false};
+    else r.supply=o.supply||r.supply;
+    r.manual=o.manual===true;r.final=o.final;
+    r.pick=!!o.pick;r.reason=o.reason||'';
+    r.draft=o.draft;r.coefDraft=o.coefDraft;r.orderDraft=o.orderDraft;
+    calc(r);
+   }
+  }
+  if(Array.isArray(old.cmpCols)&&old.cmpCols.length>=1&&old.cmpCols.length<=4)cmpCols=old.cmpCols.map(c=>({scope:c.scope==='product'?'product':'store',coef:String(c.coef??''),product:c.product||'',reason:c.reason||''}));
+  if(old.aiResult&&typeof old.aiResult==='object')aiResult=old.aiResult;
+  if(old.selected&&items[old.selected]&&!items[old.selected].paused)selected=old.selected;
+  if(old.sort)sort=old.sort;
+ }
+ if(cacheWarn)$('saved').textContent='本地草稿与当前业务数据不一致，已按当前数据重新计算。';
+ if(!items[selected]||items[selected].paused){const fk=ids.find(k=>items[k]&&!items[k].paused);if(fk)selected=fk}
+ valid=true;
+ $('title').textContent=db.shops[set.shop]+' · '+date(set.day+1).slice(5)+' 到店';
+ updateStatus(bad);
+ render();
+ if(typeof refreshWBState==='function')refreshWBState();
+}
+function ordered(){return [...ids].sort((a,b)=>{
+ if(sort==='id')return a.localeCompare(b);
+ const A=items[a],B=items[b];
+ const va=sort==='loss'?(parseFloat(A.loss)||0):(A.days||0),vb=sort==='loss'?(parseFloat(B.loss)||0):(B.days||0);
+ return (vb-va)||a.localeCompare(b);
+})}
+function tags(r){return '<span class="riskline">'+(parseFloat(r.loss)>8?'<span class="risk loss">损耗 '+r.loss+'</span>':'')+(r.days>0?'<span class="risk short">缺货 '+r.days+'天</span>':'')+'</span>'}
+function daily(r){
+ $('dailyTitle').textContent=r.name+' · 每日明细';
+ $('dailyBody').innerHTML='<table><thead><tr><th>日期</th><th>申请</th><th>签收</th><th>销量</th><th>报损</th><th>损耗率</th><th>缺货</th></tr></thead><tbody>'+r.hist.map((a,i)=>{
+  let loss=a[0]+a[1]?100*a[1]/(a[0]+a[1]):null;
+  return '<tr><td>'+date(set.day-set.n+1+i)+'</td><td>'+a[3]+'</td><td>'+a[4]+'</td><td>'+a[0]+'</td><td>'+a[1]+'</td><td class="'+(loss>8?'loss':'')+'">'+(loss===null?'—':loss.toFixed(2)+'%')+'</td><td class="'+(a[2]?'short':'')+'">'+(a[2]?'是':'否')+'</td></tr>';
+ }).join('')+'</tbody></table><p class="muted">橙色：损耗超过8%（试点关注线）；蓝色：有缺货记录。本计算规则适用于销售窗口1天、期初与期末库存均为0的试点商品。</p>';
+ $('daily').showModal();
+}
+
+/* ---------- 详情面板 ---------- */
+function resetOwn(r){
+ r.own=false;r.coef=set.factor;r.why='';delete r.coefDraft;
+ r.target=targetFor(r.sales,set.n,effCoef(r.k))+(r.extra||0);calc(r);render();
+ $('tip').textContent=r.name+' 已恢复跟随全店系数 '+set.factor.toFixed(2)+'；已保留供货与人工店长量，请复核。';
+}
+function detail(){
+ const r=items[selected];if(!r)return;
+ if(r.paused){
+  $('detail').innerHTML='<div class="line"><h2>'+esc(r.name)+'</h2><span class="tag">'+esc(r.k)+'</span></div><div class="note">该商品在当前窗口内数据缺失或库存不平，已暂停计算。请检查导入文件对应日期的记录，或更换闭店日期与销量窗口。</div>';
+  return;
+ }
+ const f=r.draft||r.supply,max=Math.max(1,...r.hist.map(a=>a[0]));
+ const ec=effCoef(r.k),own=r.own;
+ const dcRaw=r.coefDraft&&r.coefDraft.coef!==undefined?r.coefDraft.coef:(own?r.coef:set.factor).toFixed(2);
+ const dwRaw=r.coefDraft&&r.coefDraft.why!==undefined?r.coefDraft.why:(own?r.why:'');
+ const odRaw=r.orderDraft!==undefined?r.orderDraft:(r.extra??0);
+ $('detail').innerHTML=
+ '<div class="line"><h2>'+esc(r.name)+'</h2><span class="tag">'+esc(r.k)+'</span><button class="detail-link" id="showDaily" type="button">每日明细 ›</button></div>'+
+ '<div class="bars">'+r.hist.map((a,i)=>'<div title="'+date(set.day-set.n+i+1)+' 销量 '+a[0]+'，报损 '+a[1]+'，缺货标识 '+a[2]+'" class="'+(a[2]?'warn ':'')+(a[0]+a[1]&&100*a[1]/(a[0]+a[1])>8?'waste':'')+'" style="height:'+Math.max(1,90*a[0]/max)+'px"></div>').join('')+'</div>'+
+ '<small>逐日销量　·　橙色：损耗偏高 · 蓝色：缺货</small>'+
+ '<p>'+set.n+' 天售出 '+r.sales+' 件，报损 '+r.waste+' 件，缺货 '+r.days+' 天。</p>'+
+ '<div class="math"><div class="equation"><span><small>目标量</small><b>'+r.target+'</b></span><i>−</i><span><small>已配</small><b>'+(r.credit??'—')+'</b></span><i>=</i><span><small>建议追加</small><b>'+(r.suggest??'—')+'</b></span></div>'+
+ '<small>日均 '+r.avg.toFixed(2)+' × '+ec.toFixed(2)+'（'+(own?'单品覆盖，优先于全店 '+set.factor.toFixed(2):'跟随全店')+'）'+(r.extra?' + 净新增预订 '+r.extra:'')+'，向上取整；单位：件。适用于1天销售窗口、期初与期末库存均为0的试点商品。</small>'+
+ (r.hold?'<p>'+esc(r.hold)+'：请协调核实供货，不直接按无供货或零扣减处理。</p>':'')+
+ (r.manual&&r.final!==r.suggest?'<p>已保留人工申请量 '+(r.final??'—')+' 件，请核对。</p>':'')+'</div>'+
+ '<details id="activity"'+(own||r.coefDraft?' open':'')+'><summary>活动系数调整 · 本行 ×'+ec.toFixed(2)+'（'+(own?'单品覆盖':'跟随全店')+'）</summary>'+
+ '<p class="muted">默认跟随全店系数 '+set.factor.toFixed(2)+'。单品活动可单独设置并填写依据，优先于全店系数；依据随行显示并写入复核记录、草稿与 AI 复核任务。</p>'+
+ '<div class="line"><label>本行系数<input id="singleCoef" type="number" min="0.1" max="3" step="0.01" value="'+esc(dcRaw)+'"></label><label>调整依据<input id="coefWhy" list="whyList" placeholder="选择或填写" value="'+esc(dwRaw)+'"></label></div>'+
+ '<datalist id="whyList"><option value="门店促销"><option value="新品尝鲜"><option value="门店预订增加"><option value="周末客流"></datalist>'+
+ '<div class="line" style="margin-top:6px"><button id="applyCoef" type="button">'+(own?'更新本行系数':'设为本行系数')+'</button>'+(own?'<button id="resetCoef" type="button">恢复跟随全店</button>':'')+'</div><p id="ovMsg" class="muted"></p></details>'+
+ '<details id="booking"'+(r.orderDraft!==undefined||r.extra?' open':'')+'><summary>净新增预订 · '+(r.extra||0)+' 件</summary><label>仅填写未计入历史需求或活动的额外预订<input id="extraOrder" type="number" min="0" max="9999" step="1" value="'+esc(String(odRaw))+'"></label><div class="line" style="margin-top:6px"><button id="applyOrder" type="button">应用预订</button></div></details>'+
+ '<h2>核对次日供货</h2><small>每款仅演示一笔供货，数量填尚未签收的余额。已签收批次不可再扣。</small><label>供货状态<select id="kind">'+['无','已确认未发','在途','已签收今日批次','待核实'].map(t=>'<option '+(f.kind===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+ '<div id="extra"><div class="line"><label>未收数量<input type="number" min="1" max="9999" id="qty" value="'+(f.qty||'')+'"></label><label>次日预计到达<input type="time" id="eta" value="'+(f.eta||'')+'"></label></div><label><input style="display:inline" id="usable" type="checkbox" '+(f.usable?'checked':'')+'> 已核对生产日，次日有效且未重复</label></div>'+
+ '<p id="smsg" class="muted"></p><button id="apply" type="button">应用供货并重算本行</button>'+
+ '<div class="note">'+(r.days?'存在缺货，实销量可能偏低。请核对缺货时长、活动和预订，再选择店长量。':'核对次日预订与活动。历史总销量已含历史预订，避免把常规预订重复相加。')+'</div>';
+ $('showDaily').onclick=()=>daily(r);
+ $('singleCoef').value=dcRaw;$('coefWhy').value=dwRaw;
+ for(const id of ['singleCoef','coefWhy'])$(id).oninput=()=>{r.coefDraft={coef:$('singleCoef').value,why:$('coefWhy').value};update()};
+ $('applyCoef').onclick=()=>{
+  const raw=String($('singleCoef').value).trim(),c=Number(raw),w=String($('coefWhy').value).trim();
+  if(raw===''||!validCoef(c)||!$('singleCoef').checkValidity()){$('ovMsg').textContent='本行系数需在 0.10 至 3.00 之间，最多两位小数。';return}
+  if(Math.abs(c-set.factor)<1e-9){
+   if(!r.own){delete r.coefDraft;update();$('ovMsg').textContent='当前已跟随全店系数 '+set.factor.toFixed(2)+'，无需单独设置。';return}
+   resetOwn(r);return;
+  }
+  if(!w){$('ovMsg').textContent='单独设置本行系数需填写或选择调整依据。';return}
+  const newTarget=targetFor(r.sales,set.n,c)+(r.extra||0);
+  if(Math.abs(c-ec)>0.2&&!confirm('仅调整「'+r.name+'」：本行系数 '+ec.toFixed(2)+' → '+c.toFixed(2)+'，目标量 '+r.target+' → '+newTarget+' 件，确认？'))return;
+  r.own=true;r.coef=c;r.why=w;delete r.coefDraft;r.target=newTarget;calc(r);render();
+  $('tip').textContent=r.name+' 本行系数已设为 '+c.toFixed(2)+'（'+w+'），优先于全店 '+set.factor.toFixed(2)+'；已保留供货与人工店长量，请复核。';
+ };
+ const rst=$('resetCoef');if(rst)rst.onclick=()=>resetOwn(r);
+ $('extraOrder').oninput=()=>{r.orderDraft=$('extraOrder').value;update()};
+ $('applyOrder').onclick=()=>{
+  const raw=String($('extraOrder').value).trim();
+  if(raw===''||!$('extraOrder').checkValidity()){$('tip').textContent='净新增预订请填写 0 至 9999 的整数。';return}
+  r.extra=+raw;delete r.orderDraft;r.target=targetFor(r.sales,set.n,effCoef(r.k))+(r.extra||0);calc(r);render();
+  $('tip').textContent=r.name+' 净新增预订已设为 '+r.extra+' 件并重算，请复核建议量。';
+ };
+ const active=()=>['在途','已确认未发'].includes($('kind').value);
+ function toggle(){$('extra').hidden=!active()}
+ toggle();$('kind').onchange=toggle;if(r.draft)$('smsg').textContent='录入已保存，应用后更新建议。';
+ for(let key of ['kind','qty','eta','usable'])$(key).oninput=()=>{toggle();r.draft={kind:$('kind').value,qty:$('qty').value,eta:$('eta').value,usable:$('usable').checked};$('smsg').textContent='录入已保存，应用后更新建议。';update()};
+ $('apply').onclick=()=>{
+  if(active()&&(!$('qty').value||!$('qty').checkValidity())){$('smsg').textContent='请输入 1 至 9999 的整数。';return}
+  delete r.draft;r.supply={edited:true,kind:$('kind').value,qty:active()?+$('qty').value:0,eta:active()?$('eta').value:'08:00',usable:active()&&$('usable').checked};calc(r);render();
+  $('tip').textContent=r.hold?r.name+'仍待核对，'+r.hold:r.name+'已重算，建议追加 '+r.suggest+' 件。';
+  if(document.body.classList.contains('viewItem'))$('detail').scrollTop=0;
+ };
+}
+
+/* ---------- 活动系数并排对比 ---------- */
+function normalizeCols(){
+ cmpCols.forEach(c=>{
+  if(c.scope==='product'){
+   if(!c.product||!items[c.product]||items[c.product].paused)c.product=items[selected]&&!items[selected].paused?selected:(ids.find(k=>items[k]&&!items[k].paused)||'');
+   if(!c.reason)c.reason='单品促销';
+  }else c.scope='store';
+ });
+}
+function compareCoefs(){
+ const cols=[{key:'base',scope:'store',label:'基准',coef:1,ok:true,product:'',reason:''}];
+ cmpCols.forEach((raw,i)=>{
+  const scope=raw.scope==='product'?'product':'store';
+  const v=Number(raw.coef),coefOk=validCoef(v);
+  const product=scope==='product'?raw.product:'';
+  const prodOk=scope==='store'||!!(product&&items[product]&&!items[product].paused);
+  const rsn=scope==='product'?(raw.reason||'单品促销'):'';
+  cols.push({key:'c'+i,scope,label:'方案 '+SCHEME_LETTERS[i],coef:coefOk&&prodOk?v:null,ok:coefOk&&prodOk,product,reason:rsn});
+ });
+ return cols;
+}
+function compareData(){
+ const cols=compareCoefs(),rows=[],paused=[];
+ for(const k of ids){
+  const r=items[k];if(!r)continue;
+  if(r.paused){paused.push(r.name);continue}
+  const baseT=targetFor(r.sales,set.n,1)+(r.extra||0);
+  const targets=cols.map((c,i)=>{
+   if(c.coef==null)return null;
+   if(i===0)return baseT;
+   if(c.scope==='product'&&r.k!==c.product)return baseT;
+   return targetFor(r.sales,set.n,c.coef)+(r.extra||0);
+  });
+  const suggests=cols.map((c,i)=>{
+   if(c.coef==null||!set.known||r.hold||r.credit==null)return null;
+   return Math.max(0,targets[i]-r.credit);
+  });
+  rows.push({k,name:r.name,avg:r.avg,targets,suggests,credit:r.credit,hold:r.hold});
+ }
+ const targets=cols.map((c,i)=>c.coef==null?null:rows.reduce((s,r)=>s+r.targets[i],0));
+ const suggests=cols.map((c,i)=>!set.known||c.coef==null?null:rows.reduce((s,r)=>s+(r.suggests[i]??0),0));
+ const pending=cols.map((c,i)=>c.coef==null?null:(set.known?rows.filter(r=>r.suggests[i]===null).length:rows.length));
+ return {cols,rows,paused,targets,suggests,pending};
+}
+function schemeTrace(cmp){
+ return cmp.cols.map((c,i)=>{
+  if(c.coef==null)return null;
+  const o={方案:c.label,范围:c.scope==='product'?'仅单品':'全店'};
+  if(c.scope==='product'){o.商品=c.product;o.名称=(items[c.product]||{}).name||'';o.理由=c.reason}
+  o.系数=c.coef;o.合计目标=cmp.targets[i];o.合计建议=cmp.suggests[i];
+  return o;
+ }).filter(Boolean);
+}
+function hasPendingDraft(){return Object.values(items).some(r=>!r.paused&&(r.draft||r.coefDraft||r.orderDraft!==undefined))}
+function hasProgress(){return Object.values(items).some(r=>!r.paused&&(r.pick||r.manual||r.own))||Math.abs(set.factor-1)>1e-9}
+function adoptCoef(coef){
+ if(!validCoef(coef))return;
+ if(!valid){$('factor').value=String(coef);$('status').textContent='全店活动系数已设为 '+coef.toFixed(2)+'，请点击“生成建议”。';return}
+ if(hasPendingDraft()){$('cmpMsg').textContent='请先应用尚未确认的供货、活动或预订录入，再采用方案。';return}
+ if(hasProgress()&&!confirm('采用全店系数 '+coef.toFixed(2)+' 将清除全部单品系数覆盖，并重置勾选与店长量（已录入的供货保留）。继续？'))return;
+ set.factor=coef;set.coef=coef;$('factor').value=coef.toFixed(2);$('factor').classList.remove('bad');
+ for(const r of Object.values(items)){
+  if(r.paused)continue;
+  r.own=false;r.why='';r.coef=coef;r.pick=false;r.manual=false;r.reason='';delete r.coefDraft;
+ }
+ recalcAll();render();updateStatus();
+ $('tip').textContent='已采用全店系数 '+coef.toFixed(2)+'：已录入的供货保留；单品覆盖已清除，勾选与店长量已重置，请重新确认选用商品。';
+}
+function adoptProductCol(col){
+ const p=items[col.product];if(!p||p.paused||col.coef==null||!validCoef(col.coef))return;
+ if(hasPendingDraft()){$('cmpMsg').textContent='请先应用尚未确认的供货、活动或预订录入，再采用方案。';return}
+ const reason=String(col.reason||'').trim()||'单品促销';
+ if(hasProgress()&&!confirm('采用单品方案：仅「'+p.name+'」'+col.coef.toFixed(2)+'（'+reason+'），其余商品恢复跟随全店 1.00，并重置勾选与店长量（已录入的供货保留）。继续？'))return;
+ set.factor=1;set.coef=1;$('factor').value='1.00';$('factor').classList.remove('bad');
+ for(const r of Object.values(items)){
+  if(r.paused)continue;
+  r.own=false;r.why='';r.coef=1;r.pick=false;r.manual=false;r.reason='';delete r.coefDraft;
+ }
+ p.own=true;p.coef=col.coef;p.why=reason;
+ recalcAll();render();updateStatus();
+ $('tip').textContent='已采用单品方案：仅 '+p.name+' '+col.coef.toFixed(2)+'（'+reason+'），其余商品跟随全店 1.00。已录入的供货保留；勾选与店长量已重置，请重新确认选用商品。';
+}
+function isColActive(i,c){
+ if(!c.ok)return false;
+ const owns=ownList();
+ if(c.scope==='product')return owns.length===1&&Math.abs(set.factor-1)<1e-9&&owns[0].编码===c.product&&Math.abs(owns[0].系数-c.coef)<1e-9;
+ return owns.length===0&&Math.abs(c.coef-set.factor)<1e-9;
+}
+function bindUseBtn(i){
+ const u=$('use'+i);if(!u)return;
+ u.onclick=()=>{const c=compareCoefs()[i+1];if(!c.ok)return;if(c.scope==='product')adoptProductCol(c);else adoptCoef(c.coef)};
+}
+function renderCompare(){
+ const ovs=ownList();
+ $('cmpNow').textContent=valid?('主表当前：全店系数 '+set.factor.toFixed(2)+(ovs.length?'；单品覆盖 '+ovs.map(o=>o.名称+' '+o.系数.toFixed(2)+'（'+o.理由+'）').join('、'):'')):'';
+ const box=$('cmpWrap'),empty=$('cmpEmpty'),add=$('addCol');
+ if(!valid||!Object.keys(items).length){
+  box.hidden=true;empty.hidden=false;empty.textContent='生成建议后，这里并排显示基准与各对比列的目标量、增量及扣减供货后的建议量。';
+  $('cmpMsg').textContent='';if(add)add.disabled=true;return;
+ }
+ normalizeCols();
+ empty.hidden=true;box.hidden=false;
+ if(add){add.disabled=cmpCols.length>=4;add.textContent=cmpCols.length>=4?'已达 4 列上限':'＋ 增加对比列';}
+ const d=compareData(),ovN=ovs.length,curBase=ovN===0&&Math.abs(set.factor-1)<1e-9;
+ let head='<tr><th>商品</th><th>日均销量</th><th class="pcol'+(curBase?' on':'')+'"><div class="colhdr"><span>基准 1.00</span>'+(curBase?'<span class="badge">当前采用</span>':'<button type="button" id="useBaseBtn">采用</button>')+'</div></th>';
+ for(let i=0;i<cmpCols.length;i++){
+  const raw=cmpCols[i],c=d.cols[i+1],scope=raw.scope==='product'?'product':'store',active=isColActive(i,c);
+  let h='<th class="pcol'+(active?' on':'')+'"><div class="colhdr"><span>方案 '+SCHEME_LETTERS[i]+'</span>'+(cmpCols.length>1?'<button type="button" class="x" id="del'+i+'" title="删除方案 '+SCHEME_LETTERS[i]+'" aria-label="删除方案 '+SCHEME_LETTERS[i]+'">×</button>':'')+'</div>';
+  h+='<div class="scopeline"><select id="cscope'+i+'" aria-label="方案 '+SCHEME_LETTERS[i]+' 范围"><option value="store"'+(scope==='store'?' selected':'')+'>全店</option><option value="product"'+(scope==='product'?' selected':'')+'>仅单品</option></select></div>';
+  if(scope==='product'){
+   h+='<div class="scopeline"><select id="cprod'+i+'" aria-label="方案 '+SCHEME_LETTERS[i]+' 单品">'+ids.filter(k=>items[k]&&!items[k].paused).map(k=>'<option value="'+esc(k)+'"'+(k===raw.product?' selected':'')+'>'+esc(items[k].name)+' '+esc(k)+'</option>').join('')+'</select></div>';
+  }
+  h+='<div class="colin"><input type="number" min="0.1" max="3" step="0.01" id="coef'+i+'" aria-label="方案 '+SCHEME_LETTERS[i]+' 活动系数" class="'+(c.ok?'':'bad')+'" value="'+esc(raw.coef)+'"><span id="cact'+i+'">'+(active?'<span class="badge">当前采用</span>':'<button type="button" id="use'+i+'">采用</button>')+'</span></div>';
+  if(scope==='product'){
+   const rsn=raw.reason||'单品促销';
+   h+='<div class="scopeline"><select id="creason'+i+'" aria-label="方案 '+SCHEME_LETTERS[i]+' 理由">'+['单品促销','新品尝鲜','门店预订增加'].map(x=>'<option'+(rsn===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div>';
+  }
+  h+='</th>';head+=h;
+ }
+ head+='</tr>';
+ $('cmpHead').innerHTML=head;
+ const ub=$('useBaseBtn');if(ub)ub.onclick=()=>adoptCoef(1);
+ for(let i=0;i<cmpCols.length;i++){
+  const inp=$('coef'+i);
+  if(inp)inp.oninput=()=>{
+   cmpCols[i].coef=inp.value;
+   const c=compareCoefs()[i+1];
+   inp.className=c.ok?'':'bad';
+   const ca=$('cact'+i);if(ca)ca.innerHTML=isColActive(i,c)?'<span class="badge">当前采用</span>':'<button type="button" id="use'+i+'">采用</button>';
+   bindUseBtn(i);renderCompareBody();
+  };
+  const sc=$('cscope'+i);
+  if(sc)sc.onchange=()=>{
+   const col=cmpCols[i];col.scope=sc.value==='product'?'product':'store';
+   if(col.scope==='product'){if(!col.product||!items[col.product]||items[col.product].paused)col.product=items[selected]&&!items[selected].paused?selected:(ids.find(k=>items[k]&&!items[k].paused)||'');if(!col.reason)col.reason='单品促销'}
+   renderCompare();const el=$('cscope'+i);if(el&&el.focus)el.focus();
+  };
+  const pr=$('cprod'+i);
+  if(pr)pr.onchange=()=>{const col=cmpCols[i];col.product=pr.value;renderCompare();const el=$('cprod'+i);if(el&&el.focus)el.focus()};
+  const rs=$('creason'+i);
+  if(rs)rs.onchange=()=>{cmpCols[i].reason=rs.value};
+  bindUseBtn(i);
+  const del=$('del'+i);if(del)del.onclick=()=>{if(cmpCols.length>1){cmpCols.splice(i,1);renderCompare()}};
+ }
+ renderCompareBody();
+}
+function renderCompareBody(){
+ if(!valid)return;
+ const d=compareData(),baseTotal=d.targets[0];
+ const bad=d.cols.filter(c=>!c.ok).map(c=>c.label);
+ $('cmpMsg').textContent=bad.length?bad.join('、')+' 无效：系数需在 0.10 至 3.00 之间且最多两位小数；仅单品列还需选中可计算的商品。无效列显示“—”。':'';
+ $('cmpBody').innerHTML=d.rows.map(r=>'<tr><td>'+esc(r.name)+' <small>'+esc(r.k)+'</small></td><td>'+r.avg.toFixed(2)+'</td>'+d.cols.map((c,i)=>{
+  if(c.coef==null)return '<td>—</td>';
+  const t=r.targets[i],delta=t-r.targets[0],dl=delta>0?'+'+delta:delta<0?String(delta):'';
+  const sg=set.known?'<small>'+(r.suggests[i]==null?'建议待核':'建议 '+r.suggests[i])+'</small>':'';
+  return '<td><b>'+t+'</b>'+(dl?' <span class="'+(delta>0?'up':'down')+'">'+dl+'</span>':'')+(sg?'<br>'+sg:'')+'</td>';
+ }).join('')+'</tr>').join('');
+ $('cmpFoot').innerHTML='<tr><td><b>合计</b><small>'+d.rows.length+' 款参与'+(d.paused.length?'；'+esc(d.paused.join('、'))+' 暂停':'')+'</small></td><td>—</td>'+d.cols.map((c,i)=>{
+  if(c.coef==null)return '<td>—</td>';
+  const t=d.targets[i],delta=t-baseTotal,dl=delta>0?'+'+delta:delta<0?String(delta):'';
+  const extra=set.known?'<small>建议 '+d.suggests[i]+(d.pending[i]?'（'+d.pending[i]+' 款待核未计）':'')+'</small>':'';
+  return '<td><b>'+t+'</b>'+(dl?' <span class="'+(delta>0?'up':'down')+'">'+dl+'</span>':'')+(extra?'<br>'+extra:'')+'</td>';
+ }).join('')+'</tr>';
+}
+
+/* ---------- 主表 ---------- */
+function eligible(r){return r&&!r.paused&&!r.hold&&!r.draft&&Number.isInteger(r.final)&&r.final>0&&r.final<=9999}
+function chosen(){return Object.values(items).filter(r=>r.pick&&eligible(r))}
+function bad(r){return !Number.isInteger(r.final)||r.final<=0||r.final>9999}
+function render(){
+ document.querySelectorAll('[data-sort]').forEach(b=>{
+  b.textContent=({id:'商品',loss:'损耗率',days:'缺货天'})[b.dataset.sort]+(sort===b.dataset.sort?' ↓':' ↕');
+  b.onclick=()=>{sort=b.dataset.sort;render()};
+ });
+ $('rows').innerHTML=ordered().map(k=>{
+  const r=items[k];
+  if(!r)return '';
+  if(r.paused){
+   return '<tr id="row'+esc(k)+'" class="'+(k===selected?'sel':'')+'"><td><input aria-label="选用'+esc(r.name)+'" id="p'+esc(k)+'" type="checkbox" disabled></td><td><button id="b'+esc(k)+'" type="button">'+esc(r.name)+'</button> <small>'+esc(r.k)+'</small></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>暂停</b></td><td><input type="number" aria-label="'+esc(r.name)+'店长量" id="a'+esc(k)+'" disabled></td></tr>';
+  }
+  const dis=(r.hold||r.draft)?'disabled':'';
+  const coefBtn='<button type="button" class="coefbtn'+(r.own?' own':'')+'" id="co'+esc(k)+'" title="点击设置本行活动系数">'+(r.own?'<b>'+r.coef.toFixed(2)+'</b> · '+esc(r.why):'跟随 '+set.factor.toFixed(2))+'</button>';
+  return '<tr id="row'+esc(k)+'" class="'+(k===selected?'sel':'')+'"><td><input aria-label="选用'+esc(r.name)+'" id="p'+esc(k)+'" type="checkbox" '+dis+(r.pick?' checked':'')+'></td><td><button id="b'+esc(k)+'" type="button">'+esc(r.name)+'</button>'+tags(r)+'</td><td>'+r.avg.toFixed(2)+'</td><td>'+r.loss+'</td><td>'+r.days+'</td><td>'+coefBtn+'</td><td>'+r.target+'</td><td id="cr'+esc(k)+'">'+(r.credit??'—')+'</td><td><b id="sg'+esc(k)+'">'+(r.suggest??'待核')+'</b></td><td><input type="number" aria-label="'+esc(r.name)+'店长量" min="0" max="9999" id="a'+esc(k)+'" value="'+(r.final??'')+'" '+dis+'></td></tr>';
+ }).join('');
+ for(const k of ids){
+  const r=items[k];
+  $('b'+k).onclick=()=>{selected=k;render()};
+  const co=$('co'+k);if(co)co.onclick=()=>{selected=k;render()};
+  const pk=$('p'+k);if(pk)pk.onchange=e=>{r.pick=e.target.checked;update()};
+  const ak=$('a'+k);if(ak)ak.oninput=e=>{r.final=e.target.value===''?null:+e.target.value;r.manual=r.final!==r.suggest;update()};
+ }
+ detail();decorate();update();
+}
+function modeText(mode){return mode==='2'?'仓配已确认 · 其余无配货':mode==='1'?'演示假设 · 其余无配货':'尚未核实'}
+function update(){
+ const vals=Object.values(items);
+ const live=vals.filter(r=>!r.paused);
+ const error=live.some(r=>r.pick&&!r.hold&&!r.draft&&bad(r));
+ const elig=live.filter(eligible);
+ const allOn=elig.length>0&&elig.every(r=>r.pick);
+ $('all').disabled=!elig.length;$('all').textContent=allOn?'取消全选':'全选可申请项';
+ const pendingDraft=live.some(r=>r.draft||r.coefDraft||r.orderDraft!==undefined);
+ $('review').disabled=!chosen().length||error||pendingDraft||$('factor').classList.contains('bad');
+ const pausedN=vals.length-live.length;
+ let s='可申请 '+live.filter(r=>!r.hold&&!r.draft&&r.suggest>0).length+' 款｜待核 '+live.filter(r=>r.hold||r.draft).length+' 款'+(pausedN?'｜暂停 '+pausedN+' 款':'')+'｜'+(error?'已选行请填写 1 至 9999 的整数，数量为零请取消勾选。':'已选 '+chosen().length+' 款，共 '+chosen().reduce((s,r)=>s+r.final,0)+' 件');
+ if(pendingDraft)s+='｜有未应用的录入，请先应用';
+ $('sum').textContent=s;
+ if(valid){aiTask=buildTask();refreshAIView()}
+ persist();
+ renderCompare();syncUI();
+}
+
+/* ---------- 本地草稿 ---------- */
+function key(){return 'maiyue-v33:'+[$('shop').value,$('day').value,$('win').value,Number($('factor').value).toFixed(2)].join(':')}
+function persist(){
+ if(!valid)return;
+ try{
+  localStorage.setItem(key(),JSON.stringify({items,selected,sort,mode:$('known').value,aiResult,cmpCols,dataTag:dataTag()}));
+  localStorage.setItem('maiyue-last-v33',JSON.stringify([$('shop').value,$('day').value,$('win').value,$('factor').value]));
+  $('saved').textContent='草稿已保存';
+ }catch(e){$('saved').textContent='浏览器未允许本地保存，请改用 Chrome 或 Edge 打开。'}
+}
+function restore(){
+ try{return JSON.parse(localStorage.getItem(key())||'null')}catch(e){return {__broken:true}}
+}
+function dataMatches(o,r){
+ if(!o||!Array.isArray(o.hist)||o.hist.length!==r.hist.length)return false;
+ for(let i=0;i<r.hist.length;i++)if(JSON.stringify(o.hist[i])!==JSON.stringify(r.hist[i]))return false;
+ return o.sales===r.sales&&o.waste===r.waste&&o.days===r.days;
+}
+
+/* ---------- 复核记录与草稿导出 ---------- */
+function buildDraftRecord(reason){
+ const lines=chosen(),t=aiTask||buildTask(),ok=aiResult&&aiResult.决策数据指纹===t.决策数据指纹&&aiResult.任务编号===t.任务编号;
+ const mode=$('known').value;
+ return {
+  类型:'教学要货草稿，未提交',生成时间:new Date().toISOString(),供货方:'总部仓配中心',
+  数据来源:dataMeta.source==='import'?('导入文件 '+dataMeta.file):'内置教学数据（2026年11月模拟台账）',
+  门店编号:set.shop,门店:db.shops[set.shop],闭店日期:date(set.day),到货日期:date(set.day+1),最晚时间:'08:00',单位:'件',
+  决策数据指纹:t.决策数据指纹,观察天数:set.n,全店活动系数:set.factor,
+  单品系数覆盖:ownList(),方案对比:schemeTrace(compareData()),
+  假设:mode==='1'?'演示：除人工录入外无其他供货，次日有效结余为0':mode==='2'?'仓配已确认：其余无配货由人工确认，次日有效结余按试点0处理':'人工核对供货；次日有效结余按试点0处理',
+  复核记录:reason,
+  AI复核状态:ok?'有效':(aiExpired?'旧结果已失效':'未复核'),
+  AI复核任务编号:ok?aiResult.任务编号:null,
+  AI复核时间:ok?aiResult.复核时间:null,
+  AI复核意见摘要:ok?aiResult.总体复核意见:'',
+  合计:lines.reduce((s,r)=>s+r.final,0),
+  明细:lines.map(r=>({商品:r.k,名称:r.name,单品活动系数:effCoef(r.k),系数来源:r.own?('单品设置：'+r.why):'跟随全店',活动依据:r.own?r.why:'',净新增预订:r.extra||0,
+   销量:r.sales,报损:r.waste,缺货天数:r.days,目标:r.target,供货状态:r.supply.kind,未收数量:r.supply.qty,
+   预计时刻:r.supply.qty?r.supply.eta:null,有效扣减:r.credit,系统建议:r.suggest,店长确认:r.final,
+   人工调整原因:r.final!==r.suggest?(reason||''):''}))
+ };
+}
+
+/* ---------- AI 复核：数据指纹、任务、结果校验、文件夹联动 ---------- */
+const TASK_VER='MAIYUE_TASK_V1',RESULT_VER='MAIYUE_RESULT_V1';
+let aiResult=null,aiTask=null,aiExpired=false;
+function sha256(str){
+ const bytes=new TextEncoder().encode(str);
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const pad=[...bytes,0x80];
+ while(pad.length%64!==56)pad.push(0);
+ const bit=bytes.length*8,hi=Math.floor(bit/0x100000000),lo=bit>>>0;
+ for(let i=3;i>=0;i--)pad.push((hi>>>(i*8))&255);
+ for(let i=3;i>=0;i--)pad.push((lo>>>(i*8))&255);
+ const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let off=0;off<pad.length;off+=64){
+  const w=new Array(64);
+  for(let i=0;i<16;i++)w[i]=(pad[off+i*4]<<24)|(pad[off+i*4+1]<<16)|(pad[off+i*4+2]<<8)|pad[off+i*4+3];
+  for(let i=16;i<64;i++)w[i]=(rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3))+w[i-16]+(rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10))+w[i-7];
+  let [a,b,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){
+   const S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g);
+   const t1=(h+S1+ch+K[i]+w[i])|0;
+   const S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c);
+   const t2=(S0+maj)|0;
+   h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+  }
+  H=[(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+ }
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+function decisionCore(){
+ const mode=$('known').value;
+ return {
+  门店编号:set.shop,闭店日期:date(set.day),次日到货日期:date(set.day+1),历史参考窗口:set.n,
+  历史起止日期:[date(set.day-set.n+1),date(set.day)],全店活动系数:set.factor,供货核对模式:mode,
+  数据标签:dataTag(),
+  商品:ids.map(k=>{
+   const r=items[k];
+   if(r.paused)return {编码:k,名称:r.name,暂停:true};
+   return {编码:k,历史:r.hist,销量:r.sales,报损:r.waste,缺货天:r.days,
+    目标:r.target,单品活动系数:effCoef(k),跟随全店:!r.own,系数:r.coef,活动依据:r.why||'',净新增预订:r.extra||0,
+    供货:r.supply,扣减:r.credit,待核:r.hold,建议:r.suggest,选用:!!r.pick,店长量:r.final,人工调整:!!r.manual};
+  })
+ };
+}
+function currentFingerprint(){return sha256(JSON.stringify(decisionCore()))}
+function currentTaskId(fp){return 'MY-'+set.shop+'-'+date(set.day).replace(/-/g,'')+'-'+set.n+'-'+fp.slice(0,8)}
+function buildTask(){
+ const fp=currentFingerprint(),tid=currentTaskId(fp),start=date(set.day-set.n+1),end=date(set.day);
+ const task={
+  接口版本:TASK_VER,任务编号:tid,决策数据指纹:fp,生成时间:new Date().toISOString(),
+  门店编号:set.shop,门店名称:db.shops[set.shop],闭店日期:end,次日到货日期:date(set.day+1),
+  历史参考窗口:set.n,历史起止日期:[start,end],全店活动系数:set.factor,供货核对模式:modeText($('known').value),
+  数据来源:dataMeta.source==='import'?('导入文件 '+dataMeta.file+'（'+dataMeta.count+' 条记录，'+dataMeta.at+' 导入）'):'02/M01、M02、M07；06C/S01（2026年11月模拟台账）；07/W01 十一月明细（历史配送已按日结算）',
+  教学假设说明:'历史数据均不超过闭店日期；历史配送实际结果不作为当时已掌握的次日供货计划。次日供货、全店与单品活动系数、净新增预订为人工情境输入，非真实仓配确认或真实预订台账；供货未知、预计晚到、可售性未确认均记为待核，不转换为零。',
+  业务规则:{
+   数量损耗率口径:'报损量÷(销量+报损量)，分母为0时不适用',
+   单品损耗关注线:'8%（当前试点筛查规则，不直接认定经营管理失误）',
+   门店级缺货率说明:'30%为门店级指标，不用于判断单品历史缺货天数占比',
+   有效供货条件:'在途或已确认未发、已核对次日有效且未重复、预计到达不晚于08:00',
+   净新增预订口径:'仅指未被基础需求或活动调整覆盖的额外需求'
+  },
+  方案对比:schemeTrace(compareData()),
+  整体:{可申请款数:Object.values(items).filter(r=>!r.paused&&!r.hold&&!r.draft&&r.suggest>0).length,
+   已选款数:chosen().length,已选合计件数:chosen().reduce((s,r)=>s+r.final,0)},
+  商品:ids.map(k=>{
+   const r=items[k],f=r.supply;
+   if(r.paused)return {商品编号:k,商品名称:r.name,状态:'暂停：数据缺失或库存不平',逐日:[],窗口总销量:null,日均销量:null,报损总量:null,数量损耗率:null,缺货天数:null,基础需求量:null,单品活动系数:null,系数来源:'暂停',活动调整依据:'',净新增预订:null,调整后需求目标:null,次日供货状态:'',已确认供货数量:null,预计到达时间:null,次日有效及未重复核查结果:null,有效供货扣减量:null,系统建议追加量:null,店长拟申请量:null,人工调整原因:'',是否选用:false,尚未核实的事项:'数据缺失或库存不平'};
+   const active=['在途','已确认未发'].includes(f.kind);
+   return {
+    商品编号:k,商品名称:r.name,
+    逐日:r.hist.map((a,i)=>({日期:date(set.day-set.n+1+i),销量:a[0],报损:a[1],缺货标识:a[2],申请量:a[3],签收量:a[4]})),
+    窗口总销量:r.sales,日均销量:r.avg,报损总量:r.waste,
+    数量损耗率:r.sales+r.waste?+(100*r.waste/(r.sales+r.waste)).toFixed(2):null,
+    缺货天数:r.days,基础需求量:Math.ceil(r.avg),单品活动系数:effCoef(k),系数来源:r.own?('单品设置：'+r.why):'跟随全店',
+    活动调整依据:r.own?r.why:'',净新增预订:r.extra||0,调整后需求目标:r.target,
+    次日供货状态:f.kind,已确认供货数量:r.credit,
+    预计到达时间:active?(f.eta||''):null,
+    次日有效及未重复核查结果:active?!!f.usable:null,
+    有效供货扣减量:r.credit,系统建议追加量:r.suggest,
+    店长拟申请量:r.manual?r.final:r.suggest,
+    人工调整原因:r.final!==r.suggest?(r.reason||''):'',
+    是否选用:!!r.pick,尚未核实的事项:r.hold||''
+   };
+  })
+ };
+ return task;
+}
+function addP(box,text,pclass){const p=document.createElement('p');if(pclass)p.className=pclass;p.textContent=text;box.appendChild(p)}
+function addEl(box,tag,text,cls){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;box.appendChild(e);return e}
+function riskFromItem(c,t){
+ if(c&&c.关键风险)return c.关键风险;
+ const r=(c&&c.引用数值)||{},parts=[];
+ if(typeof r.数量损耗率==='number'&&r.数量损耗率>8)parts.push('损耗率'+r.数量损耗率+'%');
+ if(typeof r.缺货天数==='number'&&r.缺货天数>=Math.ceil((t?t.历史参考窗口:15)/2))parts.push('缺货'+r.缺货天数+'天');
+ if(typeof r.单品活动系数==='number'&&r.单品活动系数!==1)parts.push('活动系数'+r.单品活动系数);
+ if(typeof r.净新增预订==='number'&&r.净新增预订>0)parts.push('额外预订'+r.净新增预订+'件');
+ return parts.slice(0,2).join('、')||'需核实';
+}
+function suggestionList(){
+ const list=Array.isArray(aiResult.需要关注的商品)?aiResult.需要关注的商品:[];
+ const byId=Object.fromEntries(list.map(c=>[c.商品编号,c]));
+ const byName=Object.fromEntries(ids.map(k=>[db.products[k],k]));
+ const t=aiTask||buildTask();
+ if(Array.isArray(aiResult.AI建议)&&aiResult.AI建议.length){
+  return aiResult.AI建议.map(a=>{
+   const id=a.商品编号||byName[a.商品名称]||'';
+   const c=byId[id]||{};
+   return {name:a.商品名称||db.products[id]||id,risk:a.关键风险||riskFromItem(c,t),
+     action:a.核查动作||c.建议核查事项||'',id:id,c:c};
+  });
+ }
+ const src=Array.isArray(aiResult.AI建议摘要)&&aiResult.AI建议摘要.length
+  ?aiResult.AI建议摘要.filter(x=>typeof x==='string'&&x.trim())
+  :list.map(c=>'【'+(db.products[c.商品编号]||c.商品编号)+' '+c.商品编号+'】'+c.建议核查事项);
+ return src.map(line=>{
+  const m=/^【([^】\s]+)\s*([A-Z0-9]+)】\s*(.*)$/.exec(line);
+  const name=m?m[1]:'',id=m?m[2]:(byName[name]||''),action=m?m[3]:line;
+  const c=byId[id]||{};
+  return {name:name||db.products[id]||id,risk:riskFromItem(c,t),action:action,id:id,c:c};
+ });
+}
+function refreshAIView(){
+ const box=$('aiReview');box.innerHTML='';
+ if(!valid){box.hidden=true;return}
+ if(aiResult){
+  const t=aiTask||buildTask();
+  if(aiResult.决策数据指纹!==t.决策数据指纹||aiResult.任务编号!==t.任务编号||aiResult.门店编号!==set.shop||aiResult.闭店日期!==date(set.day)||aiResult.参考窗口!==set.n){
+   aiResult=null;aiExpired=true;
+  }
+ }
+ if(aiExpired&&!aiResult){$('aiMsg').textContent='当前决策已变化，此前复核意见已失效，请重新发起 AI 复核。';box.hidden=true;return}
+ if(!aiResult){box.hidden=true;return}
+ box.hidden=false;
+ const items=suggestionList();
+ const adv=addEl(box,'div','','ai-advice');
+ addEl(adv,'div','AI复核建议','ai-advice-title');
+ if(!items.length){
+  addEl(adv,'p','本次未发现需重点关注的商品，请按常规核对供货与预订。');
+ }else{
+  const ol=addEl(adv,'ol','','ai-advice-list');
+  for(const it of items){
+   const li=addEl(ol,'li','','ai-advice-item');
+   addEl(li,'div',it.name+'｜'+it.risk,'ai-advice-head');
+   addEl(li,'p',it.action,'ai-advice-action');
+   const d=addEl(li,'details','','ai-advice-detail');
+   addEl(d,'summary','详细依据');
+   addEl(d,'p','商品编号：'+(it.id||'—'));
+   addEl(d,'p','具体数据依据：'+(it.c.具体数据依据||'—'));
+   addEl(d,'p','问题说明：'+(it.c.问题说明||'—'));
+   addEl(d,'p','尚未解决的风险：'+(it.c.尚未解决的风险||'—'));
+   if(it.c.引用数值)addEl(d,'p','引用数值：'+Object.entries(it.c.引用数值).map(x=>x[0]+' '+x[1]).join('；'));
+  }
+ }
+ const ev=addEl(box,'details','','ai-evidence');
+ addEl(ev,'summary','总体结论与完整分析');
+ addEl(ev,'p',aiResult.总体复核意见);
+ addEl(ev,'p','尚未解决的风险：'+aiResult.尚未解决的风险);
+ addEl(box,'p','以上仅为复核建议，仅供店长核对；不修改申请量，不确认供货，不提交总部。','muted');
+ $('aiMsg').textContent='复核意见已导入，文字结论仍需店长人工核查。';
+}
+function validateResult(obj,task){
+ const str=x=>typeof x==='string',num=x=>typeof x==='number'&&Number.isFinite(x);
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))return '复核结果不是有效的 JSON 对象。';
+ if(obj.接口版本!==RESULT_VER)return '复核结果版本不匹配。';
+ if(!str(obj.任务编号)||obj.任务编号!==task.任务编号)return '任务编号与当前要货决策不一致。';
+ if(!str(obj.决策数据指纹)||obj.决策数据指纹!==task.决策数据指纹)return '数据指纹与当前要货决策不一致，请重新导出复核任务。';
+ if(obj.门店编号!==set.shop)return '门店与当前页面不一致。';
+ if(obj.闭店日期!==date(set.day))return '闭店日期与当前页面不一致。';
+ if(obj.参考窗口!==set.n)return '参考窗口与当前页面不一致。';
+ if(!str(obj.复核时间)||!obj.复核时间.trim())return '缺少复核时间。';
+ if(!str(obj.总体复核意见))return '缺少总体复核意见。';
+ if(obj.AI建议摘要!==undefined&&!(Array.isArray(obj.AI建议摘要)&&obj.AI建议摘要.every(x=>str(x))))return 'AI建议摘要必须为字符串数组。';
+ if(obj.AI建议!==undefined&&!(Array.isArray(obj.AI建议)&&obj.AI建议.every(x=>x&&str(x.商品名称)&&str(x.关键风险)&&str(x.核查动作))))return 'AI建议格式不正确。';
+ if(!str(obj.尚未解决的风险))return '缺少尚未解决的风险说明。';
+ if(!Array.isArray(obj.需要关注的商品))return '需要关注的商品必须为清单。';
+ const byId=Object.fromEntries(task.商品.map(r=>[r.商品编号,r]));
+ const numericKeys=['窗口总销量','日均销量','报损总量','数量损耗率','缺货天数','基础需求量','单品活动系数','净新增预订','调整后需求目标','已确认供货数量','有效供货扣减量','系统建议追加量','店长拟申请量'];
+ for(const c of obj.需要关注的商品){
+  if(!c||typeof c!=='object')return '关注商品条目格式错误。';
+  if(!str(c.商品编号)||!ids.includes(c.商品编号))return '复核结果包含非法商品编号。';
+  for(const f of ['具体数据依据','问题说明','建议核查事项','尚未解决的风险'])if(!str(c[f]))return '关注商品缺少必要说明字段。';
+  if(!c.引用数值||typeof c.引用数值!=='object'||Array.isArray(c.引用数值))return '关注商品缺少可核对的关键数值。';
+  const src=byId[c.商品编号];
+  for(const [kk,vv] of Object.entries(c.引用数值)){
+   if(!numericKeys.includes(kk))return '关注商品引用了无法核对的数值字段。';
+   const expect=src?src[kk]:undefined;
+   if(!num(vv)||!num(expect)||Math.abs(vv-expect)>0.011)return '商品 '+c.商品编号+' 的“'+kk+'”与当前任务数据不一致。';
+  }
+ }
+ return null;
+}
+
+let dirHandle=null,savedHandle=null,wbPendingTask=null,wbPoll=null,wbFailed=false;
+function openHandleDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('maiyue-v13-fs',1);r.onupgradeneeded=()=>{r.result.createObjectStore('handles')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function loadSavedHandle(){
+ try{
+  const db=await openHandleDB();
+  const h=await new Promise((res,rej)=>{const t=db.transaction('handles','readonly');const q=t.objectStore('handles').get('dir');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+  db.close();
+  if(!h)return false;
+  savedHandle=h;
+  const perm=h.queryPermission?await h.queryPermission({mode:'readwrite'}):'prompt';
+  const target=perm==='granted'?await resolveQueueDir(h):null;
+  if(target){
+   dirHandle=target;
+   $('wbBind').textContent='已绑定：'+target.name;
+   $('wbReauth').hidden=true;
+   return true;
+  }
+  $('wbBind').textContent='连接文件夹';
+  $('wbReauth').hidden=false;
+  $('wbConn').open=true;
+  $('aiMsg').textContent='连接已失效，请点击「重新连接」恢复自动提交与保存。';
+  return false;
+ }catch(e){return false}
+}
+async function saveHandle(h){try{const db=await openHandleDB();await new Promise((res,rej)=>{const t=db.transaction('handles','readwrite');t.objectStore('handles').put(h,'dir');t.oncomplete=res;t.onerror=()=>rej(t.error)});db.close()}catch(e){}}
+function getSub(dir,name,create){return dir.getDirectoryHandle(name,{create:!!create})}
+async function resolveQueueDir(h){
+ let target=h;
+ try{target=await h.getDirectoryHandle('03_AI复核')}catch(e){}
+ try{await getSub(target,'待处理任务',false);await getSub(target,'复核结果',false);return target}catch(e){return null}
+}
+function refreshWBState(){
+ const el=$('wbState');if(!el)return;
+ const ready=valid&&!hasPendingDraft()&&!$('factor').classList.contains('bad');
+ for(const id of ['wbStart','wbRetry','taskDown','importBtn','draftDown'])$(id).disabled=!ready;
+ $('wbHint').textContent=ready?'':hasPendingDraft()?'请先在工作台应用未确认的供货、活动或预订。':'请先在工作台检查活动系数、闭店日期和销量窗口。';
+ 
+ const t=ready?buildTask():null;
+ let s='尚未复核';
+ if(wbFailed)s='复核失败';
+ else if(aiResult){
+  const same=t&&aiResult.决策数据指纹===t.决策数据指纹&&aiResult.任务编号===t.任务编号&&
+   aiResult.门店编号===set.shop&&aiResult.闭店日期===date(set.day)&&aiResult.参考窗口===set.n;
+  s=same?'复核完成':'数据已变化';
+ }
+ else if(aiExpired)s='数据已变化';
+ else if(wbPendingTask&&t&&wbPendingTask===t.任务编号)s='等待复核';
+ el.textContent=s;
+ $('wbRetry').hidden=!(s==='复核完成'||s==='数据已变化'||s==='复核失败');
+ $('wbFetch').hidden=!(dirHandle&&s==='等待复核');
+ if(s==='等待复核'&&dirHandle&&!wbPoll)wbPoll=setInterval(()=>{fetchResultFromDir()},10000);
+ if((s!=='等待复核'||!dirHandle)&&wbPoll){clearInterval(wbPoll);wbPoll=null}
+}
+function importResultText(txt){
+ if(!valid||hasPendingDraft()||$('factor').classList.contains('bad')){$('aiMsg').textContent='请先在工作台应用待确认的录入，再导入结果。';return false}
+ let obj;try{obj=JSON.parse(txt)}catch(e){$('aiMsg').textContent='无法读取复核结果：文件格式不是有效 JSON。';wbFailed=true;refreshWBState();return false}
+ const t=aiTask||buildTask(),msg=validateResult(obj,t);
+ if(msg){$('aiMsg').textContent='未导入：'+msg;wbFailed=true;refreshWBState();return false}
+ aiResult=obj;aiExpired=false;wbFailed=false;wbPendingTask=null;refreshAIView();persist();refreshWBState();return true;
+}
+async function fetchResultFromDir(){
+ if(!dirHandle||!valid||!wbPendingTask||hasPendingDraft()||$('factor').classList.contains('bad'))return;const requestedId=wbPendingTask;
+ try{
+  const rd=await getSub(dirHandle,'复核结果'),fh=await rd.getFileHandle(wbPendingTask+'_结果.json');
+  const txt=await (await fh.getFile()).text();
+  if(requestedId!==wbPendingTask||hasPendingDraft()||buildTask().任务编号!==requestedId)return; if(importResultText(txt))$('aiMsg').textContent='复核意见已更新。';
+ }catch(e){
+  if(e.name==='NotAllowedError'||e.name==='SecurityError'){
+   savedHandle=dirHandle;dirHandle=null;$('wbReauth').hidden=false;$('wbBind').textContent='连接文件夹';$('aiMsg').textContent='文件夹访问已失效，请重新连接。';refreshWBState();
+  }else if(e.name!=='NotFoundError')$('aiMsg').textContent='无法读取结果文件，请检查文件夹或手动导入复核意见。'
+ }
+}
+async function submitReview(retry){
+ if(!valid)return;
+ if(hasPendingDraft()){$('aiMsg').textContent='请先应用尚未确认的供货、活动或预订录入，再做 AI 复核。';return}
+ const t=buildTask();aiTask=t;
+ const name=t.任务编号+'.json',txt=JSON.stringify(t,null,2);
+ if(retry||aiExpired||wbFailed||aiResult){aiResult=null;aiExpired=false;wbFailed=false;refreshAIView();persist()}
+ wbPendingTask=null;refreshWBState();
+ if(dirHandle){
+  try{
+   const pd=await getSub(dirHandle,'待处理任务',true),fh=await pd.getFileHandle(name,{create:true});
+   const w=await fh.createWritable();await w.write(txt);await w.close();
+   wbPendingTask=t.任务编号;wbFailed=false;refreshWBState();
+   await fetchResultFromDir();
+   if($('wbState').textContent==='等待复核')
+    $('aiMsg').textContent='已提交复核，意见生成后会自动显示；如需立即处理，可在 WorkBuddy 的定时任务中手动运行复核任务。';
+   return;
+  }catch(e){$('aiMsg').textContent='提交失败，请点击「重新连接」后重试。';savedHandle=dirHandle;dirHandle=null;$('wbReauth').hidden=false;$('wbBind').textContent='连接文件夹';refreshWBState()}
+ }
+ save(txt,'AI复核任务_'+set.shop+'_'+date(set.day)+'.json');
+ wbPendingTask=t.任务编号;wbFailed=false;refreshWBState();
+ $('aiMsg').textContent='已下载复核任务。请将文件和下方复核指令交给 WorkBuddy，收到结果文件后点「导入复核意见」。';
+}
+
+/* ---------- 事件绑定 ---------- */
+$('run').onclick=()=>generate();
+$('addCol').onclick=()=>{
+ if(!valid||cmpCols.length>=4)return;
+ const used=cmpCols.filter(c=>c.scope!=='product').map(c=>Number(c.coef));
+ const guess=[1.1,1.2,1.3,1.5,0.8,2].find(v=>!used.some(x=>Math.abs(x-v)<1e-9));
+ cmpCols.push({scope:'store',coef:String(guess||1.2)});renderCompare();
+};
+for(const id of ['shop','day','win'])$(id).onchange=()=>{$('known').value='0';generate()};
+$('factor').oninput=()=>{
+ const raw=String($('factor').value).trim(),c=Number(raw);
+ if(raw===''||!validCoef(c)||!$('factor').checkValidity()){
+  $('factor').classList.add('bad');
+  $('status').textContent='全店活动系数需在 0.10 至 3.00 之间，最多两位小数；修正后自动重算，不会清空已录入的供货、勾选与店长量。';
+  $('tip').textContent='';return;
+ }
+ $('factor').classList.remove('bad');
+ if(!valid)return;
+ if(Math.abs(c-set.factor)<1e-9)return;
+ set.factor=c;set.coef=c;
+ recalcAll();render();updateStatus();
+ $('tip').textContent='全店活动系数已更新为 '+c.toFixed(2)+'：目标量与建议量已重算，已录入的供货、勾选与人工店长量保留，请复核。';
+};
+$('known').onchange=()=>{
+ if(!valid)return;
+ const mode=$('known').value;
+ if(mode==='2'&&!confirm('请确认仓配已明确其余未录入商品无配货。')){$('known').value=set.mode||'0';return}
+ set.mode=mode;set.known=mode!=='0';
+ for(const r of Object.values(items)){
+  if(r.paused)continue;
+  if(!r.supply.edited&&((r.supply.kind==='待核实'&&mode!=='0')||(r.supply.kind==='无'&&mode==='0'))){
+   r.supply={kind:mode==='0'?'待核实':'无',qty:0,eta:'08:00',usable:false};calc(r);
+  }
+ }
+ const note=mode==='1'?'演示假设，非实际仓配确认':mode==='2'?'其余无配货由人工确认':'供货待核实';
+ updateStatus();
+ $('status').textContent=note+'　|　'+$('status').textContent;
+ render();
+};
+$('all').onclick=()=>{const elig=Object.values(items).filter(eligible),allOn=elig.length>0&&elig.every(r=>r.pick);for(const r of elig)r.pick=!allOn;render()};
+$('review').onclick=()=>{
+ const lines=chosen();if(!valid||!lines.length||lines.some(bad)||hasPendingDraft())return;
+ $('summary').textContent=db.shops[set.shop]+' → 总部仓配中心　'+date(set.day+1)+' 08:00\n全店活动系数 '+set.factor.toFixed(2)+'\n'+lines.map(r=>r.name+(r.own?'（本行系数 '+r.coef.toFixed(2)+' · '+r.why+'）':'')+'　建议 '+r.suggest+' → 店长 '+r.final+' 件'+(r.extra?'（含净新增预订 '+r.extra+'）':'')).join('\n')+'\n'+$('sum').textContent+'\n请确认在途供货、活动系数、预订及容量。不会提交总部。';
+ $('err').textContent='';$('reason').value=lines.filter(r=>r.own).map(r=>r.name+'：'+r.why).join('\n');$('dlg').showModal();
+};
+$('export').onclick=async()=>{
+ const lines=chosen(),reason=$('reason').value.trim(),defaultWhy=lines.filter(r=>r.own).map(r=>r.name+'：'+r.why).join('\n');
+ if(!valid||!lines.length||lines.some(bad)||hasPendingDraft())return;
+ const changedQty=lines.some(r=>r.final!==r.suggest);
+ const changedCoef=Math.abs(set.factor-1)>1e-9||lines.some(r=>r.own);
+ if((changedQty||changedCoef)&&(!reason||reason===defaultWhy)){$('err').textContent='调整数量或系数后，请写明复核记录（单品活动依据已预填，可补充说明）。';return}
+ for(const r of lines)r.reason=r.final!==r.suggest?(reason||''):'';
+ const record=buildDraftRecord(reason),t=aiTask||buildTask();
+ const fname=set.shop+'_'+date(set.day)+'_'+t.决策数据指纹.slice(0,8)+'_要货草稿.json';
+ if(dirHandle){
+  try{
+   const dd=await getSub(dirHandle,'要货草稿',true);
+   const fh=await dd.getFileHandle(fname,{create:true});
+   const w=await fh.createWritable();await w.write(JSON.stringify(record,null,2));await w.close();
+   $('err').textContent='';$('dlg').close();$('tip').textContent='草稿已自动保存，未向总部提交。';return;
+  }catch(e){$('err').textContent='草稿保存失败，请点击「重新连接」后重试，或下载草稿副本。';return}
+ }
+ save(JSON.stringify(record,null,2),fname);
+ $('err').textContent='';$('dlg').close();$('tip').textContent='已下载草稿副本，未向总部提交；连接文件夹后可自动保存。';
+};
+$('draftDown').onclick=()=>{
+ if(!valid||hasPendingDraft()||!chosen().length||Object.values(items).some(r=>r.pick&&bad(r))){$('aiMsg').textContent='请先核对要货草稿。';return}
+ const t=aiTask||buildTask(),record=buildDraftRecord('');
+ save(JSON.stringify(record,null,2),set.shop+'_'+date(set.day)+'_'+t.决策数据指纹.slice(0,8)+'_要货草稿.json');
+ $('aiMsg').textContent='已下载草稿副本，未向总部提交。';
+};
+$('taskDown').onclick=()=>{
+ if(!valid)return;
+ if(hasPendingDraft()){$('aiMsg').textContent='请先应用尚未确认的供货、活动或预订录入，再下载任务文件。';return}
+ const t=buildTask();aiTask=t;
+ save(JSON.stringify(t,null,2),'AI复核任务_'+set.shop+'_'+date(set.day)+'.json');
+ $('aiMsg').textContent='已下载任务文件。请将文件交给 WorkBuddy 处理，收到结果后点「导入复核意见」。';
+};
+$('wbStart').onclick=()=>submitReview(false);
+$('wbRetry').onclick=()=>submitReview(true);
+$('wbBind').onclick=async()=>{
+ if(typeof showDirectoryPicker!=='function'){$('aiMsg').textContent='当前浏览器不支持文件夹连接，请使用 Chrome 或 Edge，或在连接设置中手动导入导出。';return}
+ try{
+  const h=await showDirectoryPicker({mode:'readwrite'});
+  const target=await resolveQueueDir(h);
+  if(!target){$('aiMsg').textContent='所选文件夹不是麦悦智补项目，请选择项目文件夹或其中的「03_AI复核」。';return}
+  if(await target.queryPermission({mode:'readwrite'})!=='granted'&&await target.requestPermission({mode:'readwrite'})!=='granted'){
+   $('aiMsg').textContent='未获得文件夹权限，请允许访问后重试，或使用连接设置中的手动方式。';return}
+  dirHandle=target;savedHandle=target;await saveHandle(target);
+  $('wbBind').textContent='已绑定：'+target.name;$('wbReauth').hidden=true;
+  $('aiMsg').textContent='已连接，可提交复核、自动读取意见并保存草稿。';refreshWBState();
+ }catch(e){$('aiMsg').textContent='目录绑定已取消，可继续使用连接设置中的导出与导入。'}
+};
+$('wbReauth').onclick=async()=>{
+ if(!savedHandle){$('aiMsg').textContent='请先连接项目文件夹。';return}
+ try{
+  const p=await savedHandle.requestPermission({mode:'readwrite'});
+  if(p!=='granted'){$('aiMsg').textContent='未获得文件夹权限，请重新连接。';return}
+  const target=await resolveQueueDir(savedHandle);
+  if(!target){$('aiMsg').textContent='文件夹结构不完整，请重新连接项目文件夹或「03_AI复核」。';return}
+  dirHandle=target;$('wbBind').textContent='已绑定：'+target.name;$('wbReauth').hidden=true;
+  await saveHandle(target);$('aiMsg').textContent='连接已恢复，可自动提交复核并保存草稿。';refreshWBState();
+ }catch(e){$('aiMsg').textContent='重新连接失败，请点击「连接文件夹」重新选择。'}
+};
+$('wbFetch').onclick=async()=>{await fetchResultFromDir();if($('wbState').textContent==='等待复核')$('aiMsg').textContent='复核意见尚未生成，请稍后刷新。'};
+$('importBtn').onclick=()=>$('resultFile').click();
+$('resultFile').onchange=async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';
+ if(!f||!valid)return;
+ importResultText(await f.text());
+};
+document.addEventListener('change',()=>setTimeout(refreshWBState,0),true);
+document.addEventListener('click',()=>setTimeout(refreshWBState,0),true);
+
+/* ---------- 数据导入弹窗事件 ---------- */
+$('openImp').onclick=()=>{resetImportUI();$('impDlg').showModal()};
+$('impCancel').onclick=()=>$('impDlg').close();
+$('impApply').onclick=applyImport;
+$('impFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)readImportFile(f)};
+$('tplBtn').onclick=downloadTemplate;$('tplBtn2').onclick=downloadTemplate;
+$('expBtn').onclick=exportCurrentCSV;$('expBtn2').onclick=exportCurrentCSV;
+$('resetData').onclick=restoreBuiltin;
+const dropEl=$('drop');
+dropEl.ondragover=e=>{e.preventDefault();dropEl.classList.add('over')};
+dropEl.ondragleave=()=>dropEl.classList.remove('over');
+dropEl.ondrop=e=>{e.preventDefault();dropEl.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)readImportFile(f)};
+
+function icon(key,size=20){
+ return '<canvas aria-hidden="true" class="ico" data-ic="'+key+'" width="'+size*3+'" height="'+size*3+'" style="width:'+size+'px;height:'+size+'px"></canvas>'
+}
+const shapes={
+home:'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1 M15 3h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1 M4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1 M15 14h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1v-5q0-1 1-1',
+chart:'M3 4v16h18M8 15V9M13 15V4M18 15v-4',
+ai:'M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3Z M19 2v6M16 5h6M19 17v4M17 19h4',
+data:'M3 6a9 3.4 0 1 0 18 0a9 3.4 0 1 0-18 0M3 6v12a9 3.4 0 0 0 18 0V6M3 12a9 3.4 0 0 0 18 0',
+help:'M22 12a10 10 0 1 0-20 0a10 10 0 1 0 20 0M9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17h.1',
+bag:'M4 7h16l1 14H3L4 7M8 9V6a4 4 0 1 1 8 0v3',
+time:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M12 6v6l4 2.5',
+box:'M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7.5 4.5L16.5 9.5',
+list:'M8 5H5Q4 5 4 6V20Q4 21 5 21H19Q20 21 20 20V6Q20 5 19 5H16M9 3H15Q16 3 16 4V7H8V4Q8 3 9 3 M8 14L11 17L16 11',
+arrow:'M4 12H20M14 6L20 12L14 18',search:'M17 10.5a6.8 6.8 0 1 0-13.6 0a6.8 6.8 0 1 0 13.6 0M15.5 15.5L21 21',
+store:'M3 10L5 4H19L21 10Q18 15 15 10Q12 15 9 10Q6 15 3 10M5 13V21H19V13M10 21V16H14V21',
+cart:'M2 4h3l3 12h11l3-9h-16M10 20a1 1 0 1 1-2 0a1 1 0 1 1 2 0 M19 20a1 1 0 1 1-2 0a1 1 0 1 1 2 0',
+up:'M4 16V20H20V16 M12 15V3M6 9L12 3L18 9',refresh:'M20 5V10H15M20 10A8.3 8.3 0 1 0 19 17',
+down:'M4 16V20H20V16 M12 3V15M6 9L12 15L18 9',close:'M6 6L18 18M6 18L18 6'}
+function inks(root=document){
+ root.querySelectorAll('[data-ic]').forEach(c=>{const x=c.getContext('2d');x.setTransform(c.width/24,0,0,c.width/24,0,0);x.clearRect(0,0,24,24);x.lineJoin=x.lineCap='round';x.lineWidth=1.8;x.strokeStyle=getComputedStyle(c).color;x.stroke(new Path2D(shapes[c.dataset.ic]))})
+}
+function openApp(page){pageTo(page)}
+function showCover(){pageTo('coverView')}
+function showGuide(){
+ const g=$('guide')
+ if(!g.open)g.showModal()
+ g.scrollTop=0
+}
+function linkState(){
+ const info=$('linkInfo'),supported=typeof window.showDirectoryPicker==='function'
+ info.textContent=dirHandle?'已连接 '+dirHandle.name+'。发起复核后，页面每 10 秒检查一次结果。':!supported?'当前浏览器不支持选择文件夹，请下载任务文件并手动导入结果。':savedHandle?'请点击「重新连接」恢复文件夹权限，或手动传递任务文件。':'尚未连接。可选择文件夹或下载任务文件。'
+ $('wbStart').title=dirHandle?'将任务写入待处理任务文件夹':'下载 JSON 任务文件'
+ $('wbBind').title=supported?'选择项目文件夹':'如需连接，请用支持文件夹读写的电脑浏览器打开'
+}
+
+let currentPage='desk',popupTime,filtering=false
+function pageTo(id){
+ closeItem();currentPage=id;
+ $('coverView').hidden=id!=='coverView';$('appHeader').hidden=id==='coverView';$('homeView').hidden=id!=='homeView';$('mainWrap').hidden=id==='coverView'||id==='homeView';
+ if(id==='aiPage'){linkState();refreshWBState();}
+ document.body.classList.toggle('onDesk',id==='desk')
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id)
+ document.querySelectorAll('.navbtn').forEach(b=>{b.classList.toggle('active',b.dataset.go===id);b.setAttribute('aria-current',b.dataset.go===id?'page':'false')})
+ if(id==='aiPage')$('ai').open=true
+ if(id!=='desk')$('subcontext').textContent=valid?db.shops[set.shop]+'　/　'+date(set.day)+' 闭店　/　近 '+set.n+' 天':'请先在补货工作台设置有效的计算参数。'
+ if(id==='aiPage'||id==='dataPage'){
+ let a=id==='aiPage',live=Object.values(items).filter(r=>!r.paused)
+ let vals=a?[['损耗超 8%',live.filter(v=>parseFloat(v.loss)>8).length,'款','loss'],['有缺货记录',live.filter(v=>v.days>0).length,'款','short'],['供货待核',live.filter(v=>v.hold||v.draft).length,'款','pending']]:[['覆盖门店',Object.keys(db.shops).length,'家'],['商品种类',ids.length,'款'],['日期跨度',dayDates.length,'天']]
+ let strip=$(id).querySelector('.snapshot')
+ if(!strip){strip=document.createElement('div');strip.className='snapshot';$(id).querySelector('.subhead').after(strip)}
+ strip.innerHTML=vals.map(([label,n,unit,key])=>key?'<button data-filt="'+key+'">'+label+'<span><b>'+(valid?n:'—')+'</b> '+unit+' ›</span></button>':'<div>'+label+'<span><b>'+n+'</b> '+unit+'</span></div>').join('')
+ strip.querySelectorAll('button').forEach(b=>b.onclick=()=>{pageTo('desk');$('findItem').value='';$('rowFilter').value=b.dataset.filt;filterRows();if(valid)document.querySelector('.goods').scrollIntoView()})
+ }
+ window.scrollTo(0,0);inks()
+}
+function openItem(tab){
+ if(window.innerWidth<=1080){document.body.classList.add('viewItem');$('veil').hidden=false;$('detail').scrollTop=0}
+ $('detail').scrollTop=0; if(tab==='booking'&&$('booking')){$('booking').open=true;$('booking').scrollIntoView({block:'nearest'})}else if(tab==='supply'&&$('apply'))$('apply').scrollIntoView({block:'nearest'});else if(tab==='activity'&&$('activity')){$('activity').open=true;$('activity').scrollIntoView({block:'nearest'})}
+ else if(window.innerWidth>1080&&$('detail').getBoundingClientRect().top>92)$('detail').scrollIntoView({block:'start'})
+}
+function closeItem(){document.body.classList.remove('viewItem');$('veil').hidden=true}
+function decorate(){
+ const d=$('detail'),r=items[selected]
+ if(!r||!d.firstElementChild)return
+ 
+ d.firstElementChild.insertAdjacentHTML('beforeend','<button id="closeItem" aria-label="关闭单品详情">'+icon('close')+'</button>')
+ $('closeItem').onclick=closeItem
+ if(!r.paused){
+ let bars=d.querySelector('.bars')
+ bars.insertAdjacentHTML('beforebegin','<div class="line trend"><b>销量走势</b><small>'+date(set.day-set.n+1).slice(5)+' 至 '+date(set.day).slice(5)+'</small></div>')
+ for(const b of bars.children){b.setAttribute('tabindex','0');b.setAttribute('aria-label',b.title);b.onfocus=b.onmouseenter=()=>{$('hoverDay').textContent=b.title.replace('缺货标识 0','未缺货').replace('缺货标识 1','出现缺货')};b.onblur=b.onmouseleave=()=>$('hoverDay').textContent=''}
+ bars.insertAdjacentHTML('afterend','<div id="hoverDay"></div>')
+ const activity=$('activity'),book=$('booking'),note=d.querySelector('.note')
+ d.append(activity,book,note)
+ $('apply').classList.add('primary')
+ $('apply').textContent='应用供货并重算'
+ d.querySelector('h2:nth-of-type(1)')
+ }
+ for(const k of ids){
+ const b=$('b'+k),row=$('row'+k),v=items[k];if(!b||!row)continue
+ b.innerHTML='<span>'+esc(v.name)+'<small>'+esc(k)+'</small></span>'
+ b.className='prodName';b.onclick=()=>{selected=k;render();openItem()}
+ const co=$('co'+k);if(co){co.onclick=()=>{selected=k;render();openItem('activity')};if(!v.own)co.textContent='×'+set.factor.toFixed(2)}
+ const risk=row.querySelector('.riskline');if(risk)b.lastChild.append(risk)
+ row.cells[1].querySelectorAll(':scope > small').forEach(z=>z.remove())
+ if(parseFloat(v.loss)>8)row.cells[3].classList.add('high')
+ if(v.days>0)row.cells[4].classList.add('missing')
+ row.cells[8].classList.toggle('wait',!!v.hold)
+ ;['选用','商品','日均销量','损耗率','缺货天数','活动系数','目标量','已配','建议量','店长量'].forEach((label,i)=>row.cells[i].dataset.label=label)
+ row.onclick=e=>{if(!e.target.closest('input,button,select,label'))b.click()}
+ }
+ inks(d)
+}
+function shownKeys(){
+ let term=$('findItem').value.trim().toLowerCase(),f=$('rowFilter').value
+ return ids.filter(k=>{let r=items[k];return r&&(r.name+' '+k).toLowerCase().includes(term)&&({all:true,pending:!r.paused&&!!(r.hold||r.draft),ok:!r.paused&&!r.hold&&!r.draft&&r.suggest>0,picked:r.pick,loss:parseFloat(r.loss)>8,short:r.days>0,stop:r.paused})[f]})
+}
+function filterRows(){
+ let visible=shownKeys()
+ for(let k of ids){let tr=$('row'+k);if(tr)tr.hidden=!visible.includes(k)}
+ $('empty').hidden=visible.length!==0||!valid;
+ $('goodCount').textContent=valid?visible.length+' 款':'';
+ let allow=visible.map(k=>items[k]).filter(eligible)
+ $('all').disabled=!allow.length
+ $('all').textContent=allow.length&&allow.every(r=>r.pick)?'取消全选':visible.length===ids.length?'全选可申请项':'选中筛选项'
+}
+function syncUI(){
+ let live=Object.values(items).filter(r=>!r.paused),pendingN=live.filter(v=>v.hold||v.draft).length,allow=live.filter(r=>!r.hold&&!r.draft&&r.suggest>0).length
+ $('hGoal').textContent=valid?live.reduce((s,r)=>s+r.target,0):'—'
+ $('hLoss').textContent=valid?live.filter(r=>parseFloat(r.loss)>8).length:'—'
+ $('hShort').textContent=valid?live.filter(r=>r.days>0).length:'—'
+ $('mobileSort').value=sort; $('goal').textContent=valid?live.reduce((s,r)=>s+r.target,0):'—'
+ $('pendingN').textContent=valid?pendingN:'—';$('allowed').textContent=valid?allow:'—'
+ $('arrival').textContent=valid?db.shops[set.shop]+'　'+date(set.day+1).slice(5).replace('-','月')+'日 08:00 到店':'请检查计算参数'
+ $('qtySummary').textContent='已选 '+chosen().length+' 款 / '+chosen().reduce((s,r)=>s+r.final,0)+' 件'
+ $('sum').classList.toggle('attention',hasPendingDraft()||!!Object.values(items).some(v=>v.pick&&bad(v)))
+ if($('sum').classList.contains('attention')){
+ let r=live.find(x=>x.draft||x.coefDraft||x.orderDraft!==undefined);
+ $('sum').textContent=r?r.name+'有未应用的'+(r.draft?'供货':r.coefDraft?'活动系数':'预订')+'，点此处理':'店长量请填 1 至 9999 的整数，数量为零请取消勾选。'
+ $('sum').onclick=r?()=>{selected=r.k;render();openItem(r.draft?'supply':r.coefDraft?'activity':'booking')}:null
+ }
+ if(!valid){closeItem();$('detail').textContent='请检查上方参数后再查看单品。';$('sum').textContent='请检查参数';$('saved').textContent=''}
+ filterRows()
+}
+function bootUI(){
+ document.querySelectorAll('[data-icon]').forEach(s=>s.innerHTML=icon(s.dataset.icon))
+ 
+ $('mobileSort').onchange=e=>{sort=e.target.value;render()}; $('findItem').oninput=filterRows;$('rowFilter').onchange=filterRows
+ $('all').onclick=()=>{let v=shownKeys().map(k=>items[k]).filter(eligible),flag=v.every(r=>r.pick);v.forEach(r=>r.pick=!flag);render()}
+ $('guideBtn').onclick=showGuide
+ $('veil').onclick=closeItem
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))closeItem()})
+ window.addEventListener('resize',()=>{inks(document.querySelector("header"));if(window.innerWidth>1080)closeItem()})
+ $('copyWB').onclick=async()=>{$('wbPrompt').select();try{await navigator.clipboard.writeText($('wbPrompt').value);$('copyWB').textContent='已复制'}catch(e){$('copyWB').textContent='请手动复制选中文字'}};
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>pageTo(b.dataset.go))
+ $('run').insertAdjacentHTML('afterbegin',icon('refresh',17));$('review').insertAdjacentHTML('beforeend',icon('arrow',17))
+ $('openImp').classList.add('primary');$('openImp').insertAdjacentHTML('afterbegin',icon('up',17));
+ $('tplBtn').insertAdjacentHTML('afterbegin',icon('down',17));
+ for(let [id,n,desc] of [['comparePage','活动方案对比','对比不同系数下的目标与建议数量，选择适合明天的方案。'],['aiPage','AI 复核','以下为台账统计，点击可筛选商品。WorkBuddy 复核意见将显示在下方。'],['dataPage','数据管理','查看数据来源，导入新记录或备份当前台账。']]){
+ $(id).insertAdjacentHTML('afterbegin','<div class="subhead"><div><h1>'+n+'</h1><p>'+desc+'</p></div><button data-back>返回工作台 →</button></div>')
+ $(id).querySelector('[data-back]').onclick=()=>pageTo('desk')
+ }
+ $('desk').insertAdjacentHTML('beforebegin','<p id="subcontext"></p>')
+ $('cmp').querySelector('h2').textContent='系数试算'
+ $('wbStart').textContent='发起 AI 复核'
+ $('wbStart').insertAdjacentHTML('afterbegin',icon('ai',18))
+ new MutationObserver(()=>{let t=$('tip');t.classList.toggle('msg',!!t.textContent);clearTimeout(popupTime);popupTime=setTimeout(()=>t.classList.remove('msg'),4800)}).observe($('tip'),{childList:true,subtree:true,characterData:true})
+ new MutationObserver(()=>{if(!document.querySelector('.view:not([hidden])'))return
+ if(!valid||$('factor').classList.contains('bad')){$('status').classList.add('alert')}else $('status').classList.remove('alert')
+ }).observe($('status'),{childList:true})
+ const originalApply=$('impApply').onclick,originalReset=$('resetData').onclick
+ $('impApply').onclick=()=>{originalApply();if(!$('impDlg').open)pageTo('desk')}
+ $('resetData').onclick=()=>{originalReset();pageTo('desk')}
+ $('factor').addEventListener('input',()=>{if($('factor').classList.contains('bad')){$('review').disabled=true}else if(valid){updateStatus();update()}})
+ refreshWBState();
+ new MutationObserver(linkState).observe($('wbBind'),{childList:true,subtree:true})
+ $('dataDesc').setAttribute('role','status');
+ 
+ pageTo('coverView');syncUI()
+}
+
+
+dayDates=initBuiltinDates();
+fillSelects();
+$('shop').value=db.shops.S005?'S005':Object.keys(db.shops)[0];
+$('day').value=Math.min(26,dayDates.length);
+try{
+ const last=JSON.parse(localStorage.getItem('maiyue-last-v33'));
+ if(last&&Array.isArray(last)){
+  const shopOk=[...$('shop').options].some(o=>o.value===last[0]);
+  const dv=Number(last[1]),wv=Number(last[2]),fv=Number(last[3]);
+  if(shopOk&&Number.isInteger(dv)&&dv>=1&&dv<=dayDates.length&&(wv===7||(wv===15&&dv>=15))){
+   $('shop').value=last[0];$('day').value=String(dv);$('win').value=String(wv);
+   if(last[3]!==undefined&&last[3]!==''&&validCoef(fv))$('factor').value=String(fv);
+  }
+ }
+}catch(e){}
+generate(true,true);
+loadSavedHandle();bootUI();
+</script></body></html>
